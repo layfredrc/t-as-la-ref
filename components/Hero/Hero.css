@@ -34,8 +34,17 @@
   z-index: 2;
 }
 
+/* « de » en petit, calé sur le haut de « zinzin » : à pleine taille,
+   « de zinzin » déborde de l'écran en desktop. Même règle à tous les
+   breakpoints, en em pour suivre le 18vw du titre. */
+.hero .hero-header-de {
+  font-size: 0.45em;
+  vertical-align: 0.9em;
+  margin-right: 0.08em;
+}
+
 /* Ce qu'est le site, en une ligne sous le titre. Sous la photo (qui est à
-   -1), comme « REF DE » : le diaporama passe par-dessus pendant son entrée,
+   -1), comme « REF » : le diaporama passe par-dessus pendant son entrée,
    jamais l'inverse. */
 .hero .hero-intro {
   position: relative;

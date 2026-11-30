@@ -142,9 +142,11 @@ export default function Hero() {
   return (
     <div>
       <section className='hero'>
-        <h1 className='hero-title'>
-          <span className='hero-header hero-header-1'>Ref de</span>
-          <span className='hero-header hero-header-2'>zinzin</span>
+        <h1 className='hero-title' aria-label='Ref de Zinzin'>
+          <span className='hero-header hero-header-1'>Ref</span>
+          <span className='hero-header hero-header-2'>
+            <span className='hero-header-de'>de</span>zinzin
+          </span>
         </h1>
 
         <div className='hero-intro'>
