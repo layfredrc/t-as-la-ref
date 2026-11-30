@@ -27,7 +27,7 @@
 /* Desktop : le logo @Ref reste à gauche de « de zinzin!! » pour garder la
    diagonale, mais pas collé au bord (à -20 %, un vide se creusait à droite). */
 .hero .hero-header.hero-header-1 {
-  transform: translateX(3%);
+  transform: translateX(-14%);
   z-index: -1;
 }
 
