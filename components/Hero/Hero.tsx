@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import Image from 'next/image'
+import NextImage from 'next/image'
 import './Hero.css'
 import {
   GithubLogoIcon,
@@ -145,7 +145,7 @@ export default function Hero() {
       <section className='hero'>
         <h1 className='hero-title' aria-label='Ref de Zinzin'>
           <span className='hero-header hero-header-1'>
-            <Image
+            <NextImage
               src='/logo.png'
               alt=''
               width={484}
