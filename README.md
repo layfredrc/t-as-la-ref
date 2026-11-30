@@ -1,4 +1,4 @@
-# T'as la ref ?
+# Ref de Zinzin
 
 La bibliothèque vivante des références internet francophones. Next.js 15 (App
 Router), Tailwind v4 + ShadCN, TanStack Query, Supabase. Les règles du projet

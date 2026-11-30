@@ -104,7 +104,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 >
                   <Image
                     src='/logo.png'
-                    alt='logo'
+                    alt='Ref de Zinzin'
                     width={42}
                     height={42}
                     className='rounded-xl'

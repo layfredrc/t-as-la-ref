@@ -169,7 +169,7 @@ const MemeVortex = () => {
                 <dl className='vortex-term-ctx'>
                   <div>
                     <dt>Context:</dt>
-                    <dd>tas-la-ref</dd>
+                    <dd>refdezinzin</dd>
                   </div>
                   <div>
                     <dt>Cluster:</dt>
@@ -197,7 +197,7 @@ const MemeVortex = () => {
               </div>
 
               <h2 id='vortex-title' className='sr-only'>
-                T&apos;as la ref&nbsp;?
+                Ref de Zinzin
               </h2>
               {/* Le logo @Ref puis le titre sur la même ligne, comme le logo
                   dans l'en-tête de k9s. Large : le titre sur une ligne.

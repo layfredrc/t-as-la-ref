@@ -25,7 +25,7 @@ export default async function LoginPage({ searchParams }: Props) {
           >
             <Image
               src='/logo.png'
-              alt='logo'
+              alt='Ref de Zinzin'
               width={69}
               height={69}
               className='rounded-xl'

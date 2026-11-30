@@ -13,7 +13,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
         <DialogTitle className='flex justify-center text-center'>
           <Image
             src='/logo.png'
-            alt='logo'
+            alt='Ref de Zinzin'
             width={69}
             height={69}
             className='rounded-xl'

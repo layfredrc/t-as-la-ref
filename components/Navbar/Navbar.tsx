@@ -18,7 +18,7 @@ export default function Navbar() {
             <Link href='/'>
               <Image
                 src='/logo.png'
-                alt='logo'
+                alt='Ref de Zinzin'
                 width={69}
                 height={69}
                 className='rounded-xl w-[52px] h-[52px] sm:w-[69px] sm:h-[69px]'

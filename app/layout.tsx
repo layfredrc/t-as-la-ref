@@ -6,8 +6,10 @@ import { Toaster } from 'sonner'
 import { TanstackQueryClientProvider } from '@/TanstackQueryClientProvider'
 
 export const metadata: Metadata = {
-  title: "T'as la ref ?",
+  metadataBase: new URL('https://www.refdezinzin.fr'),
+  title: 'Ref de Zinzin',
   description: "L'application qui documente le chaos numérique",
+  openGraph: { siteName: 'Ref de Zinzin', locale: 'fr_FR' },
 }
 
 export const viewport: Viewport = {

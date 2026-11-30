@@ -78,11 +78,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const result = await getRef(slug)
 
-  if (!result) return { title: 'Ref introuvable — T’as la ref ?' }
+  if (!result) return { title: 'Ref introuvable — Ref de Zinzin' }
 
   const { ref } = result
   return {
-    title: `${ref.titre} — T’as la ref ?`,
+    title: `${ref.titre} — Ref de Zinzin`,
     description:
       ref.contexte ?? 'Une ref de plus dans la bibliothèque vivante de l’internet francophone.',
     openGraph: {

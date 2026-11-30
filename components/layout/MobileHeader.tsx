@@ -13,7 +13,7 @@ function getTitle(pathname: string): string {
   if (ROUTE_TITLES[pathname]) return ROUTE_TITLES[pathname]
   if (pathname.startsWith('/ref/')) return 'La ref'
   if (pathname.startsWith('/profil/')) return 'Profil'
-  return "T'as la ref ?"
+  return 'Ref de Zinzin'
 }
 
 export function MobileHeader() {

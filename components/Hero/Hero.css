@@ -35,7 +35,7 @@
 }
 
 /* Ce qu'est le site, en une ligne sous le titre. Sous la photo (qui est à
-   -1), comme « T'AS » : le diaporama passe par-dessus pendant son entrée,
+   -1), comme « REF DE » : le diaporama passe par-dessus pendant son entrée,
    jamais l'inverse. */
 .hero .hero-intro {
   position: relative;
@@ -138,7 +138,7 @@
   }
 
   /* Les deux lignes restent décalées, mais moins : à 18vw, un décalage de
-     20 % faisait sortir « la ref ? » de l'écran. */
+     20 % faisait sortir la seconde ligne de l'écran. */
   .hero .hero-header.hero-header-1 {
     transform: translateX(-8%);
   }

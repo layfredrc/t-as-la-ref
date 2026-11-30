@@ -8,15 +8,13 @@
  * qui garantit que `█` et `╗` ont exactement la largeur d'une lettre.
  */
 const GLYPHS: Record<string, string[]> = {
-  T: ['████████╗', '╚══██╔══╝', '   ██║   ', '   ██║   ', '   ██║   ', '   ╚═╝   '],
-  "'": ['██╗', '██║', '╚═╝', '   ', '   ', '   '],
-  A: [' █████╗ ', '██╔══██╗', '███████║', '██╔══██║', '██║  ██║', '╚═╝  ╚═╝'],
-  S: ['███████╗', '██╔════╝', '███████╗', '╚════██║', '███████║', '╚══════╝'],
-  L: ['██╗     ', '██║     ', '██║     ', '██║     ', '███████╗', '╚══════╝'],
   R: ['██████╗ ', '██╔══██╗', '██████╔╝', '██╔══██╗', '██║  ██║', '╚═╝  ╚═╝'],
   E: ['███████╗', '██╔════╝', '█████╗  ', '██╔══╝  ', '███████╗', '╚══════╝'],
   F: ['███████╗', '██╔════╝', '█████╗  ', '██╔══╝  ', '██║     ', '╚═╝     '],
-  '?': ['██████╗ ', '╚════██╗', '  ▄███╔╝', '  ▀▀══╝ ', '  ██╗   ', '  ╚═╝   '],
+  D: ['██████╗ ', '██╔══██╗', '██║  ██║', '██║  ██║', '██████╔╝', '╚═════╝ '],
+  Z: ['███████╗', '╚══███╔╝', '  ███╔╝ ', ' ███╔╝  ', '███████╗', '╚══════╝'],
+  I: ['██╗', '██║', '██║', '██║', '██║', '╚═╝'],
+  N: ['███╗   ██╗', '████╗  ██║', '██╔██╗ ██║', '██║╚██╗██║', '██║ ╚████║', '╚═╝  ╚═══╝'],
   ' ': ['  ', '  ', '  ', '  ', '  ', '  '],
 }
 
@@ -30,10 +28,10 @@ function banner(text: string) {
 }
 
 /** Sur une seule ligne, pour les fenêtres larges. */
-export const ASCII_TITLE_LINE = banner("T'AS LA REF ?")
+export const ASCII_TITLE_LINE = banner('REF DE ZINZIN')
 
-/** Deux lignes : « T'AS LA » puis « REF ? », 46 colonnes au plus (étroit). */
-export const ASCII_LOGO = [banner("T'AS LA"), banner('REF ?')]
+/** Deux lignes : « REF DE » puis « ZINZIN », 42 colonnes chacune (étroit). */
+export const ASCII_LOGO = [banner('REF DE'), banner('ZINZIN')]
 
 const widest = (blocks: string[]) =>
   Math.max(...blocks.flatMap((block) => block.split('\n').map((line) => line.length)))

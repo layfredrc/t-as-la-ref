@@ -1,4 +1,4 @@
-# CLAUDE.md — T'as la ref ?
+# CLAUDE.md — Ref de Zinzin
 
 > Lis ce fichier entièrement avant chaque session. C'est la source de vérité du projet.
 
@@ -6,7 +6,7 @@
 
 ## Vision
 
-**"T'as la ref ?"** est la bibliothèque vivante des références internet francophones.
+**"Ref de Zinzin"** (`refdezinzin.fr`) est la bibliothèque vivante des références internet francophones.
 Urban Dictionary × TikTok, en français. Une ref est amorcée par son auteur, complétée par la communauté.
 Le contenu est généré par les utilisateurs — pas par des éditeurs.
 
