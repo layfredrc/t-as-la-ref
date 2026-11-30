@@ -56,15 +56,26 @@
   line-height: 1;
   vertical-align: 1.6em;
   margin-right: 0.25em;
-  /* Asymétrique exprès : la police a plus d'approche en bas qu'en haut, et
-     l'italique penche à droite. Mesuré : l'encre est à égale distance du
-     bord sur les quatre côtés. */
+  /* PPRader déclare deux ascendantes contradictoires (hhea 2048, typo 1466
+     avec USE_TYPO_METRICS) : macOS lit l'une, Linux et Windows l'autre, et
+     le texte ne tombe pas au même endroit dans la ligne (~0,14em d'écart).
+     `text-box` rogne la boîte du texte à la hauteur de capitale et à la
+     ligne de base : le padding s'applique alors à l'encre, quel que soit
+     l'OS. Horizontalement, l'italique penche à droite, d'où 0,38 / 0,31.
+     Le repli (navigateurs sans `text-box`) est réglé sur les métriques typo. */
   padding: 0.27em 0.38em 0.05em 0.31em;
   background: var(--accent5);
   border: 0.06em solid var(--fg);
   border-radius: 0.18em;
   box-shadow: -0.12em 0.12em 0 var(--fg);
   transform: rotate(-10deg);
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .hero .hero-header-de {
+    text-box: trim-both cap alphabetic;
+    padding: 0.3em 0.38em 0.3em 0.31em;
+  }
 }
 
 /* Ce qu'est le site, en une ligne sous le titre. Sous la photo (qui est à
