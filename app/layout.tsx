@@ -7,7 +7,7 @@ import { TanstackQueryClientProvider } from '@/TanstackQueryClientProvider'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.refdezinzin.fr'),
-  title: 'Ref de Zinzin',
+  title: 'Ref de Zinzin | La bibliothèque des refs internet',
   description: "L'application qui documente le chaos numérique",
   openGraph: { siteName: 'Ref de Zinzin', locale: 'fr_FR' },
 }
