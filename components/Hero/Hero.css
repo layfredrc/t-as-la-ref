@@ -24,10 +24,11 @@
   position: relative;
 }
 
-/* Desktop : le logo @Ref reste à gauche de « de zinzin!! » pour garder la
-   diagonale, mais pas collé au bord (à -20 %, un vide se creusait à droite). */
+/* Desktop : la fin du « f » du logo tombe à l'aplomb du « D » du sticker
+   « de » (mesuré au pixel de 1024 à 1920 px). Tout est proportionnel au
+   viewport, donc l'alignement tient à toutes les largeurs desktop. */
 .hero .hero-header.hero-header-1 {
-  transform: translateX(-14%);
+  transform: translateX(-8.5%);
   z-index: -1;
 }
 
