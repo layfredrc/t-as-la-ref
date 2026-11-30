@@ -34,6 +34,15 @@
   z-index: 2;
 }
 
+/* Le logo @Ref tient lieu de « Ref » : à la hauteur des capitales du
+   titre, en em pour suivre ses 18vw. */
+.hero .hero-header-logo {
+  display: inline-block;
+  height: 1.35em;
+  width: auto;
+  vertical-align: -0.2em;
+}
+
 /* « de » en sticker, collé en haut de « zinzin » : même langage que le logo
    @Ref (contour noir, ombre décalée vers le bas à gauche). À pleine taille,
    « de zinzin!! » déborderait de l'écran en desktop. Tout est en em pour
