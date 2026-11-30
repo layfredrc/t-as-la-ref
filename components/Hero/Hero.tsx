@@ -145,7 +145,7 @@ export default function Hero() {
         <h1 className='hero-title' aria-label='Ref de Zinzin'>
           <span className='hero-header hero-header-1'>Ref</span>
           <span className='hero-header hero-header-2'>
-            <span className='hero-header-de'>de</span>zinzin
+            <span className='hero-header-de'>de</span>zinzin!!
           </span>
         </h1>
 
