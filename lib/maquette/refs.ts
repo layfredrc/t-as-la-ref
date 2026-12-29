@@ -17,7 +17,7 @@ export const REFS_MAQUETTE: RefMaquette[] = [
   {
     id: 'gros',
     titre: 'On en a gros !',
-    youtubeId: '5EH-YmALef4',
+    youtubeId: 'kGJlfAIYJjQ',
     pourcent: 71,
     explications: [
       {
