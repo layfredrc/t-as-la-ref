@@ -6,7 +6,8 @@ import { Play, Volume2, VolumeX } from 'lucide-react'
 import { VideoPlayer } from '@/components/VideoPlayer/VideoPlayer'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { commanderSon, type MediaElement } from '@/lib/utils/playerSound'
-import { lienYoutube, miniature, type RefMaquette } from '@/lib/maquette/refs'
+import { cn } from '@/lib/utils'
+import { miniature, type RefMaquette } from '@/lib/maquette/refs'
 
 /** Boucle 3D plein cadre. Avec « réduire les animations », seule l'affiche reste. */
 export function Boucle({ video, affiche }: { video: string; affiche: string }) {
@@ -30,8 +31,8 @@ export function Boucle({ video, affiche }: { video: string; affiche: string }) {
 type EcranProps = { refJeu: RefMaquette; muet: boolean; onMuet: (muet: boolean) => void }
 
 /**
- * La vraie vidéo, dans une télé posée sur un décor pixelisé tiré de sa propre
- * miniature : chaque ref a son ambiance sans qu'on génère quoi que ce soit.
+ * La vraie vidéo : plein écran si elle est verticale, sinon dans une télé posée
+ * sur un décor pixelisé tiré de sa propre miniature. Rien à générer par ref.
  */
 export function EcranVideo({ refJeu, muet, onMuet }: EcranProps) {
   const lecteur = useRef<MediaElement | null>(null)
@@ -55,25 +56,68 @@ export function EcranVideo({ refJeu, muet, onMuet }: EcranProps) {
     onMuet(!muet)
   }
 
+  const decor = miniature(refJeu)
+  const plateforme = refJeu.mediaType === 'tiktok' ? 'TikTok' : 'YouTube'
+  const { vertical } = refJeu
+
+  const lien = (
+    <a
+      href={refJeu.url}
+      target='_blank'
+      rel='noopener noreferrer'
+      className={cn(
+        'py-2 text-sm text-white underline underline-offset-4',
+        vertical && 'rounded-full bg-[var(--fg)]/70 px-3',
+      )}
+    >
+      Voir sur {plateforme}
+    </a>
+  )
+  const boutonSon = (
+    <button
+      type='button'
+      onClick={basculerSon}
+      aria-label={muet ? 'Activer le son' : 'Couper le son'}
+      className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 border-black bg-[var(--accent2)] text-[var(--fg)]'
+    >
+      {muet ? <VolumeX className='h-5 w-5' /> : <Volume2 className='h-5 w-5' />}
+    </button>
+  )
+
   return (
     <>
       <img
-        src={miniature(refJeu.youtubeId)}
+        src={decor ?? '/maquette/teles.jpg'}
         alt=''
         className='absolute inset-0 h-full w-full scale-110 object-cover opacity-60 [image-rendering:pixelated]'
       />
       <div className='absolute inset-0 bg-[var(--fg)]/35' />
 
-      <div className='absolute inset-x-3 top-[72px] rounded-2xl border-2 border-black bg-[var(--accent4)] p-2.5 shadow-[-5px_5px_0_var(--fg)]'>
-        <div className='relative overflow-hidden rounded-lg border-2 border-black'>
+      <div
+        className={cn(
+          'absolute',
+          vertical
+            ? 'inset-x-0 top-0'
+            : 'inset-x-3 top-[72px] rounded-2xl border-2 border-black bg-[var(--accent4)] p-2.5 shadow-[-5px_5px_0_var(--fg)]',
+        )}
+      >
+        <div
+          className={cn(
+            'relative overflow-hidden',
+            !vertical && 'rounded-lg border-2 border-black',
+          )}
+        >
           <VideoPlayer
-            url={lienYoutube(refJeu.youtubeId)}
-            mediaType='youtube'
+            url={refJeu.url}
+            mediaType={refJeu.mediaType}
             playing
             muted={muet}
             controls={false}
             playerRef={lecteur}
-            className='pointer-events-none aspect-video max-w-none rounded-none shadow-none md:max-w-none lg:max-w-none xl:max-w-none 2xl:max-w-none'
+            className={cn(
+              'pointer-events-none max-w-none rounded-none shadow-none md:max-w-none lg:max-w-none xl:max-w-none 2xl:max-w-none',
+              !vertical && 'aspect-video',
+            )}
           />
           <button
             type='button'
@@ -84,25 +128,20 @@ export function EcranVideo({ refJeu, muet, onMuet }: EcranProps) {
             {pause && <Play className='h-14 w-14 fill-white text-white' aria-hidden />}
           </button>
         </div>
-        <div className='flex items-center justify-between pt-2'>
-          <a
-            href={lienYoutube(refJeu.youtubeId)}
-            target='_blank'
-            rel='noopener noreferrer'
-            className='py-2 text-sm text-white underline underline-offset-4'
-          >
-            Voir sur YouTube
-          </a>
-          <button
-            type='button'
-            onClick={basculerSon}
-            aria-label={muet ? 'Activer le son' : 'Couper le son'}
-            className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 border-black bg-[var(--accent2)] text-[var(--fg)]'
-          >
-            {muet ? <VolumeX className='h-5 w-5' /> : <Volume2 className='h-5 w-5' />}
-          </button>
-        </div>
+        {!vertical && (
+          <div className='flex items-center justify-between pt-2'>
+            {lien}
+            {boutonSon}
+          </div>
+        )}
       </div>
+
+      {vertical && (
+        <div className='absolute inset-x-4 top-[68px] z-10 flex items-center justify-between'>
+          {lien}
+          {boutonSon}
+        </div>
+      )}
     </>
   )
 }

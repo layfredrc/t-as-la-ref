@@ -3,7 +3,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
-import { REFS_MAQUETTE as REFS, miniature } from '@/lib/maquette/refs'
+import { REFS_MAQUETTE as REFS, miniature, type RefMaquette } from '@/lib/maquette/refs'
 import { jouerBruit } from '@/lib/maquette/sons'
 import { BoutonJeu } from './BoutonJeu'
 import { Boucle, EcranVideo } from './Ecran'
@@ -127,7 +127,7 @@ export function MaquetteJeu() {
         {enJeu && refJeu.remake && phase === 'question' && (
           <div
             className={cn(
-              'absolute inset-x-4 z-10 flex items-center justify-between gap-3 rounded-xl border-2 border-black bg-[var(--accent2)] py-1.5 pl-3.5 pr-2 text-[15px]',
+              'absolute inset-x-4 z-20 flex items-center justify-between gap-3 rounded-xl border-2 border-black bg-[var(--accent2)] py-1.5 pl-3.5 pr-2 text-[15px]',
               remake ? 'top-[72px]' : 'top-[356px]',
             )}
           >
@@ -159,8 +159,8 @@ export function MaquetteJeu() {
               ref&nbsp;?
             </h1>
             <p>
-              5 refs. Si tu l’as, prouve-le. Si tu l’as pas, la commu t’explique, avec beaucoup trop
-              de sérieux.
+              {REFS.length} refs. Si tu l’as, prouve-le. Si tu l’as pas, la commu t’explique, avec
+              beaucoup trop de sérieux.
             </p>
             <BoutonJeu
               className='min-h-16 bg-[var(--accent5)] text-[26px]'
@@ -179,7 +179,7 @@ export function MaquetteJeu() {
         )}
 
         {phase === 'question' && (
-          <div className='absolute inset-x-0 bottom-0 flex flex-col gap-5 bg-gradient-to-t from-[var(--fg)] from-45% to-transparent px-5 pb-7 pt-24 text-white'>
+          <div className='absolute inset-x-0 bottom-0 z-10 flex flex-col gap-5 bg-gradient-to-t from-[var(--fg)] from-45% to-transparent px-5 pb-7 pt-24 text-white'>
             <h2 className='font-rader text-[46px] font-bold uppercase italic leading-[0.95] [text-shadow:-3px_3px_0_var(--fg)]'>
               {refJeu.titre}
             </h2>
@@ -438,22 +438,11 @@ function CarteMemoire({ statuts, aura, expliquees, onRejouer }: CarteMemoireProp
         <ul className='grid grid-cols-3 gap-3'>
           {REFS.map((r) => (
             <li key={r.id} className='flex flex-col gap-1 text-sm leading-tight'>
-              <img
-                src={r.remake?.affiche ?? miniature(r.youtubeId)}
-                alt=''
-                className={cn(
-                  'aspect-square w-full rounded-lg border-2 object-cover [image-rendering:pixelated]',
-                  r.remake ? 'border-[var(--gold)]' : 'border-transparent',
-                  statuts[r.id] === 'Perdue' && 'brightness-50 grayscale',
-                )}
-              />
+              <Vignette refJeu={r} perdue={statuts[r.id] === 'Perdue'} />
               <span>{r.titre}</span>
               <span className='text-[var(--accent5)]'>{statuts[r.id]}</span>
             </li>
           ))}
-          <li className='grid aspect-square place-items-center rounded-lg border-2 border-dashed border-white/50 p-1.5 text-center text-sm leading-tight'>
-            Ta prochaine ref
-          </li>
         </ul>
         <p className='text-right font-supplymono text-[22px] font-bold leading-none'>{aura} aura</p>
       </div>
@@ -473,5 +462,26 @@ function CarteMemoire({ statuts, aura, expliquees, onRejouer }: CarteMemoireProp
       </BoutonJeu>
       <p className='text-sm'>Pseudos, explications, votes et aura inventés pour la maquette.</p>
     </section>
+  )
+}
+
+function Vignette({ refJeu, perdue }: { refJeu: RefMaquette; perdue: boolean }) {
+  const image = refJeu.remake?.affiche ?? miniature(refJeu)
+  const cadre = cn(
+    'aspect-square w-full rounded-lg border-2',
+    refJeu.remake ? 'border-[var(--gold)]' : 'border-transparent',
+    perdue && 'brightness-50 grayscale',
+  )
+  if (image)
+    return (
+      <img src={image} alt='' className={cn(cadre, 'object-cover [image-rendering:pixelated]')} />
+    )
+  return (
+    <span
+      aria-hidden
+      className={cn(cadre, 'grid place-items-center bg-[var(--accent4)] text-[44px] leading-none')}
+    >
+      {refJeu.emoji}
+    </span>
   )
 }
