@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { REFS_MAQUETTE as REFS, miniature, type RefMaquette } from '@/lib/maquette/refs'
+import { lienPartage } from '@/lib/maquette/lienPartage'
 import { jouerBruit } from '@/lib/maquette/sons'
 import { BoutonJeu } from './BoutonJeu'
 import { Boucle, EcranVideo } from './Ecran'
@@ -432,7 +433,7 @@ function CarteMemoire({ statuts, aura, expliquees, onRejouer }: CarteMemoireProp
 
   const defier = async () => {
     const texte = `${connues} ${connues > 1 ? 'refs' : 'ref'} sur ${REFS.length}, je suis « ${rang} ». Et toi, t’as la ref ?`
-    const url = `${window.location.origin}/jeu`
+    const url = lienPartage(window.location)
     try {
       if (navigator.share) await navigator.share({ text: texte, url })
       else {
