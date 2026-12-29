@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { BarometerReadout, DroleBarometer, ImportanceBarometer } from './Barometer'
-import { Button } from '@/components/ui/button'
 import { clampScore, type BarometerScore } from '@/lib/utils/barometers'
 import { useVoteBarometre } from '@/queryOptions/getBarometerVote'
 import type { BarometerVote } from '@/lib/types'
@@ -107,10 +106,8 @@ export function BarometerVote({
 
   if (!isAuthenticated) {
     return (
-      <section className='flex flex-col gap-4 rounded-lg border-2 border-black bg-[var(--bg2)] p-5'>
-        <h2 className='font-rader uppercase text-xl leading-[0.95] text-[var(--fg)]'>
-          Le baromètre de la communauté
-        </h2>
+      <section className='flex flex-col gap-4 rounded-lg border-2 border-fg bg-bg2 p-5'>
+        <h2 className='text-xl'>Le baromètre de la communauté</h2>
 
         <BarometerReadout
           drole={averages.drole}
@@ -119,24 +116,22 @@ export function BarometerVote({
           votesCount={averages.votes}
         />
 
-        <p className='font-supplymono text-xs text-[var(--fg)]/70'>
+        <p className='font-supplymono text-xs text-fg/70'>
           Connecte-toi pour donner ton avis et faire bouger la note.
         </p>
 
-        <Button asChild size='sm' className='w-full rounded-lg sm:w-fit'>
-          <Link href={loginHref}>Connexion</Link>
-        </Button>
+        <Link href={loginHref} className='cta-btn cta-btn--primary sm:w-fit'>
+          Connexion
+        </Link>
       </section>
     )
   }
 
   return (
-    <section className='flex flex-col gap-5 rounded-lg border-2 border-black bg-[var(--bg2)] p-5'>
+    <section className='flex flex-col gap-5 rounded-lg border-2 border-fg bg-bg2 p-5'>
       <div className='flex flex-col gap-1'>
-        <h2 className='font-rader uppercase text-xl leading-[0.95] text-[var(--fg)]'>
-          {hasVoted ? 'Ton vote' : 'À toi de juger'}
-        </h2>
-        <p className='font-supplymono text-xs text-[var(--fg)]/70'>
+        <h2 className='text-xl'>{hasVoted ? 'Ton vote' : 'À toi de juger'}</h2>
+        <p className='font-supplymono text-xs text-fg/70'>
           {hasVoted
             ? 'Tu peux le changer quand tu veux — la moyenne suit.'
             : 'Glisse les curseurs, ça part tout seul.'}
@@ -153,7 +148,7 @@ export function BarometerVote({
         aria-live='polite'
         aria-atomic='true'
       >
-        <span className='font-supplymono text-xs text-[var(--fg)]/70'>
+        <span className='font-supplymono text-xs text-fg/70'>
           {voteMutation.isPending
             ? 'Enregistrement…'
             : hasVoted

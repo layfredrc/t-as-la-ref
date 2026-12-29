@@ -42,7 +42,7 @@ export function StepDerives({ formData, onNext, onBack }: StepDerivesProps) {
   return (
     <div className='flex flex-col gap-6'>
       <div className='space-y-1'>
-        <h2 className='text-2xl font-bold'>
+        <h2 className='text-2xl'>
           Des dérivés ?{' '}
           <span className='text-muted-foreground font-normal text-lg'>(optionnel)</span>
         </h2>
@@ -60,6 +60,7 @@ export function StepDerives({ formData, onNext, onBack }: StepDerivesProps) {
                 value={url}
                 onChange={(e) => handleChange(index, e.target.value)}
                 placeholder={`Lien dérivé ${index + 1}`}
+                aria-label={`Lien dérivé ${index + 1}`}
                 inputMode='url'
                 className='flex-1'
               />
@@ -70,8 +71,8 @@ export function StepDerives({ formData, onNext, onBack }: StepDerivesProps) {
                 <button
                   type='button'
                   onClick={() => handleRemove(index)}
-                  className='text-muted-foreground hover:text-destructive transition-colors'
-                  aria-label='Supprimer'
+                  className='flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-destructive'
+                  aria-label={`Retirer le lien dérivé ${index + 1}`}
                 >
                   <X className='h-4 w-4' />
                 </button>
@@ -84,7 +85,7 @@ export function StepDerives({ formData, onNext, onBack }: StepDerivesProps) {
           <button
             type='button'
             onClick={handleAdd}
-            className='flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors self-start'
+            className='flex min-h-9 items-center gap-2 self-start text-sm text-muted-foreground transition-colors hover:text-foreground'
           >
             <Plus className='h-4 w-4' />
             Ajouter un dérivé

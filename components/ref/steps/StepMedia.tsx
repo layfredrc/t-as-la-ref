@@ -92,7 +92,7 @@ export function StepMedia({ formData, onNext }: StepMediaProps) {
   return (
     <div className='flex flex-col gap-6'>
       <div className='space-y-1'>
-        <h2 className='text-2xl font-bold'>Ça vient d&apos;où ?</h2>
+        <h2 className='text-2xl'>Ça vient d&apos;où ?</h2>
         <p className='text-muted-foreground text-sm'>
           Choisis le type de média, puis colle le lien.
         </p>
@@ -125,6 +125,7 @@ export function StepMedia({ formData, onNext }: StepMediaProps) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={mediaSource ? URL_PLACEHOLDERS[mediaSource] : ''}
+              aria-label='Lien ou description'
               rows={3}
               className='resize-none'
             />
@@ -148,6 +149,9 @@ export function StepMedia({ formData, onNext }: StepMediaProps) {
                   }, 50)
                 }}
                 placeholder={mediaSource ? URL_PLACEHOLDERS[mediaSource] : 'Colle le lien...'}
+                aria-label='Lien du média'
+                aria-invalid={Boolean(error)}
+                aria-describedby={error ? 'media-error' : undefined}
                 inputMode='url'
                 className='flex-1'
               />
@@ -186,7 +190,11 @@ export function StepMedia({ formData, onNext }: StepMediaProps) {
           )}
 
           {error && (
-            <div className='flex gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive'>
+            <div
+              id='media-error'
+              role='alert'
+              className='flex gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive'
+            >
               <AlertTriangle className='h-4 w-4 shrink-0 mt-0.5' aria-hidden />
               <p>{error}</p>
             </div>

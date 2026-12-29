@@ -79,9 +79,7 @@ export function LikeButton({ refId, initialCount, variant = 'overlay' }: LikeBut
           'relative flex h-9 w-9 items-center justify-center rounded-full transition-all hover:scale-110 active:scale-95 sm:h-11 sm:w-11',
           // Le fond reste neutre dans les deux variantes : c'est l'icône qui
           // porte la couleur, comme sur Instagram.
-          isOverlay
-            ? 'hover:bg-white/15'
-            : 'border-2 border-black bg-[var(--bg2)] hover:bg-[var(--accent2)]',
+          isOverlay ? 'hover:bg-white/15' : 'border-2 border-fg bg-bg2 hover:bg-accent2',
         )}
       >
         <Heart
@@ -91,24 +89,24 @@ export function LikeButton({ refId, initialCount, variant = 'overlay' }: LikeBut
               ? 'h-6 w-6 drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)] sm:h-7 sm:w-7'
               : 'h-5 w-5',
             liked
-              ? 'scale-110 fill-[var(--accent1)] text-[var(--accent1)]'
+              ? 'scale-110 fill-accent1 text-accent1'
               : isOverlay
                 ? 'fill-white text-white'
-                : 'text-[var(--fg)]',
+                : 'text-fg',
             burst && 'scale-125',
           )}
         />
         {burst && (
           <span
             aria-hidden
-            className='absolute inset-0 animate-ping rounded-full border-2 border-[var(--accent1)]'
+            className='absolute inset-0 animate-ping rounded-full border-2 border-accent1'
           />
         )}
       </button>
       <span
         className={cn(
           'font-supplymono text-xs tabular-nums',
-          isOverlay ? 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]' : 'text-[var(--fg)]/70',
+          isOverlay ? 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]' : 'text-fg/70',
         )}
       >
         {count}

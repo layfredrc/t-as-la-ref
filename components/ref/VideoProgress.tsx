@@ -170,7 +170,7 @@ export function VideoProgress({ playerRef, active, className }: VideoProgressPro
         )}
       >
         <div
-          className='h-full rounded-full bg-[var(--accent5)]'
+          className='h-full rounded-full bg-accent5'
           style={{
             width: `${ratio * 100}%`,
             // Le néon signature. En style inline parce qu'il dépend du token
@@ -193,7 +193,7 @@ export function VideoProgress({ playerRef, active, className }: VideoProgressPro
       {enScrub && (
         <span
           aria-hidden
-          className='pointer-events-none absolute bottom-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-[var(--accent5)]'
+          className='pointer-events-none absolute bottom-0 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-accent5'
           style={{
             left: `${ratio * 100}%`,
             boxShadow: '0 0 8px var(--accent5), 0 0 18px rgba(182, 166, 254, 0.6)',

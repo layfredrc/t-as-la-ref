@@ -119,8 +119,8 @@ function AudioFrame({
       />
 
       {chargement && (
-        <div className='absolute inset-0 flex items-center justify-center rounded-xl bg-[var(--bg2)]'>
-          <span className='flex items-center gap-2 font-supplymono text-sm text-[var(--fg)]/70'>
+        <div className='absolute inset-0 flex items-center justify-center rounded-xl bg-bg2'>
+          <span className='flex items-center gap-2 font-supplymono text-sm text-fg/70'>
             <Loader2 className='h-4 w-4 animate-spin' aria-hidden />
             Chargement du lecteur…
           </span>
@@ -224,7 +224,7 @@ function MapsEmbed({ url, className }: { url: string; className?: string }) {
         target='_blank'
         rel='noopener noreferrer'
         className={cn(
-          'flex items-center gap-3 p-4 rounded-xl border border-border bg-[var(--bg2)] hover:bg-[var(--bg)] transition-colors group',
+          'flex items-center gap-3 p-4 rounded-xl border border-border bg-bg2 hover:bg-bg transition-colors group',
           className,
         )}
       >
@@ -232,12 +232,10 @@ function MapsEmbed({ url, className }: { url: string; className?: string }) {
           <MapPin className='w-5 h-5 text-blue-600' />
         </div>
         <div className='flex flex-col gap-0.5 min-w-0'>
-          <span className='text-sm font-medium text-[var(--fg)] truncate'>
-            Ouvrir dans Google Maps
-          </span>
-          <span className='text-xs text-[var(--fg)]/50 truncate font-supplymono'>{url}</span>
+          <span className='text-sm font-medium text-fg truncate'>Ouvrir dans Google Maps</span>
+          <span className='text-xs text-fg/70 truncate font-supplymono'>{url}</span>
         </div>
-        <ExternalLink className='w-4 h-4 text-[var(--fg)]/40 shrink-0 ml-auto group-hover:text-[var(--fg)]/70 transition-colors' />
+        <ExternalLink className='w-4 h-4 text-fg/40 shrink-0 ml-auto group-hover:text-fg/70 transition-colors' />
       </a>
     )
   }
@@ -258,7 +256,7 @@ function MapsEmbed({ url, className }: { url: string; className?: string }) {
         href={url}
         target='_blank'
         rel='noopener noreferrer'
-        className='flex items-center gap-1.5 text-xs text-[var(--fg)]/50 hover:text-[var(--fg)]/80 transition-colors w-fit font-supplymono'
+        className='flex items-center gap-1.5 text-xs text-fg/70 hover:text-fg transition-colors w-fit font-supplymono'
       >
         <ExternalLink className='w-3 h-3' />
         Ouvrir dans Google Maps

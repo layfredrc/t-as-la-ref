@@ -272,7 +272,7 @@ Vérifier unicité en DB → ajouter suffix -2, -3... si collision
 
 ## Design system
 
-Voir Design Token !
+Voir `DESIGN.md` (règles visuelles) et `app/globals.css` (tokens).
 
 - Fonts : Rader Italic Bold (titres) / Supply Mono (labels) / Satoshi (corps)
 - Mobile-first systématiquement
@@ -350,11 +350,13 @@ Les couleurs sont définies comme variables CSS dans `app/globals.css`. **Ne jam
 | `var(--accent4)` | `#5d576b` | Violet sombre                   |
 | `var(--accent5)` | `#b6a6fe` | Violet clair — accent principal |
 
-Utiliser les classes utilitaires Tailwind custom : `.bg-bg`, `.bg-fg`, `.text-fg`, `.bg-accent1`…`.bg-accent5`, `.text-accent1`…`.text-accent5`
+Ces couleurs sont déclarées dans `@theme inline` : écrire `bg-bg2`, `text-fg/70`, `border-fg`, `hover:bg-accent5`, jamais `bg-[var(--bg2)]`.
+
+Les rôles shadcn (`--background`, `--primary`, `--border`, `--ring`…) pointent sur cette palette dans `:root` : un composant de `components/ui/` est aux couleurs du site sans modification.
 
 ### Typographie
 
-- **Titres** : `font-family: 'PPRader'` → classe `.font-rader` ou `.font-pprader`, toujours `uppercase`, `line-height: 0.95`
+- **Titres** : `font-family: 'PPRader'` → automatique sur `h1`–`h3` (gras, italique, capitales, 0.95). Hors titre : `font-rader font-bold italic uppercase`
 - **Labels / mono** : `font-family: 'Supply Mono'` → classe `.font-supplymono`
 - **Corps** : `font-family: 'Satoshi'`
 - **IMPORTANT** : Ne jamais installer de nouvelles polices — les trois sont déjà chargées via `@font-face` dans `globals.css`
@@ -363,8 +365,9 @@ Utiliser les classes utilitaires Tailwind custom : `.bg-bg`, `.bg-fg`, `.text-fg
 
 - Tailwind CSS utility classes en priorité
 - Variables CSS pour les couleurs du design system (pas de classes Tailwind `text-red-500` pour les couleurs projet)
-- Utilitaire `.shadow-badge` disponible pour l'ombre `-8px 8px 0 #000`
-- Utilitaire `.badge` disponible pour les capsules avec bordure + ombre
+- Ombre décalée : `shadow-badge` (8px) et `shadow-badge-sm` (4px)
+- Bouton de marque : `.cta-btn` + `.cta-btn--primary` (lavande) ou `.cta-btn--secondary` (blanc)
+- Tags et pastilles : `RefTag` et `Pill` (`components/ref/RefTag.tsx`)
 - Mobile-first systématiquement (`sm:`, `md:`, `lg:`)
 - Micro-animations : `transition`, `hover:scale-*` Tailwind
 

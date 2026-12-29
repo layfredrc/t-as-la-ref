@@ -44,7 +44,7 @@ export function NavUser({
     // qui vient de se fermer.
     queryClient.clear()
     router.push('/')
-    toast.success('Vous êtes déconnecté.')
+    toast.success('T’es déconnecté.')
   }
 
   return (

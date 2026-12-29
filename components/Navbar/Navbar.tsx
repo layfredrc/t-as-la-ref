@@ -14,7 +14,7 @@ export default function Navbar() {
       <div className='w-[100vw] p-3 sm:p-6 z-10'>
         <div className='flex flex-row justify-between items-center'>
           {/* Badge Figma-style */}
-          <div className='flex items-center justify-center w-[100px] h-[64px] sm:w-[128px] sm:h-[68px] bg-white border-4 border-black rounded-[13px] shadow-[-5px_5px_0_#000] sm:shadow-[-8px_8px_0_#000]'>
+          <div className='flex items-center justify-center w-[100px] h-[64px] sm:w-[128px] sm:h-[68px] bg-white border-4 border-fg rounded-[13px] shadow-badge-sm sm:shadow-badge'>
             <Link href='/'>
               <Image
                 src='/logo.svg'
@@ -32,7 +32,7 @@ export default function Navbar() {
             <li>
               <Link
                 href='/feed'
-                className='block bg-fg border-1 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg border-black font-supplymono text-white text-xs sm:text-sm'
+                className='block bg-fg border px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg border-fg font-supplymono text-white text-xs sm:text-sm'
               >
                 Explorer les refs
               </Link>
@@ -42,7 +42,7 @@ export default function Navbar() {
                 <Dialog>
                   <DialogTrigger
                     asChild
-                    className='bg-accent5 px-3 py-1.5 sm:px-4 sm:py-2 border-1 rounded-lg hover:translate-y-1 transition-all ease-in delay-100'
+                    className='border-accent5 bg-accent5 px-3 py-1.5 sm:px-4 sm:py-2 border rounded-lg transition-transform duration-150 ease-out hover:translate-y-0.5'
                   >
                     <button type='button' className='font-supplymono text-xs sm:text-sm'>
                       Connexion

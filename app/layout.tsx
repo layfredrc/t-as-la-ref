@@ -37,7 +37,16 @@ export default function RootLayout({
       </head>
       <body>
         <TanstackQueryClientProvider>
-          <Toaster />
+          <Toaster
+            style={
+              {
+                '--normal-bg': 'var(--bg)',
+                '--normal-text': 'var(--fg)',
+                '--normal-border': 'var(--fg)',
+                fontFamily: 'Satoshi, sans-serif',
+              } as React.CSSProperties
+            }
+          />
           <ClientLayout>{children}</ClientLayout>
         </TanstackQueryClientProvider>
       </body>

@@ -18,9 +18,9 @@ export default async function LoginPage({ searchParams }: Props) {
             className='
             flex items-center justify-center
             w-[112px] h-[60px]
-            bg-white border-2 border-black
-            rounded-[8px]
-            shadow-[-4px_4px_0_#000]
+            bg-white border-2 border-fg
+            rounded-lg
+            shadow-badge-sm
           '
           >
             <Image
@@ -32,8 +32,9 @@ export default async function LoginPage({ searchParams }: Props) {
               priority
             />
           </div>
-          <p className='text-fg/60 text-sm font-supplymono'>
-            Connexion avec Google ou mot de passe OTP
+          <h1 className='sr-only'>Connexion</h1>
+          <p className='text-fg/70 text-sm font-supplymono text-balance'>
+            Connecte-toi avec Google, ou reçois un code par e-mail.
           </p>
         </div>
         <LoginFormContent next={next} />

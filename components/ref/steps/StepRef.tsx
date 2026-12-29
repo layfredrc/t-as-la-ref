@@ -91,15 +91,15 @@ export function StepRef({ formData, onNext, onBack }: StepRefProps) {
           )}
         </div>
 
-        <p className='text-sm text-neutral-500'>Tu enrichis cette ref</p>
+        <p className='text-sm text-muted-foreground'>Tu enrichis cette ref</p>
       </div>
 
       {/* ── RIGHT — fields ── */}
       <div className='flex flex-col gap-6'>
         <div className='space-y-1'>
-          <h2 className='text-2xl font-bold'>C&apos;est quoi cette ref ?</h2>
+          <h2 className='text-2xl'>C&apos;est quoi cette ref ?</h2>
           <p className='text-muted-foreground text-sm'>
-            Donne lui un nom, un contexte, et classe-la.
+            Donne-lui un nom, un contexte, et classe-la.
           </p>
         </div>
 
@@ -172,7 +172,7 @@ export function StepRef({ formData, onNext, onBack }: StepRefProps) {
 
         {/* Errors */}
         {errors.length > 0 && (
-          <ul className='text-sm text-destructive list-disc list-inside space-y-1'>
+          <ul role='alert' className='text-sm text-destructive list-disc list-inside space-y-1'>
             {errors.map((e) => (
               <li key={e}>{e}</li>
             ))}

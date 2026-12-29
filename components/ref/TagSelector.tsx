@@ -1,5 +1,6 @@
 'use client'
 
+import { useId } from 'react'
 import { cn } from '@/lib/utils'
 import type { Tag } from '@/lib/types'
 
@@ -11,24 +12,28 @@ type TagSelectorProps = {
 }
 
 export function TagSelector({ tags, selected, onChange, label }: TagSelectorProps) {
+  const labelId = useId()
+
   return (
-    <div className='flex flex-col gap-3'>
-      <p className='text-sm font-medium text-foreground'>{label}</p>
+    <div role='group' aria-labelledby={labelId} className='flex flex-col gap-3'>
+      <p id={labelId} className='text-sm font-medium text-foreground'>
+        {label}
+      </p>
       <div className='flex flex-wrap gap-2'>
         {tags.map((tag) => (
           <button
             key={tag.id}
             type='button'
+            aria-pressed={selected === tag.id}
             onClick={() => onChange(tag.id)}
             className={cn(
-              'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-all',
-              'hover:border-purple-500 hover:bg-purple-500/10',
+              'flex min-h-10 items-center gap-1.5 rounded-full border-2 px-3 text-sm text-fg transition-colors',
               selected === tag.id
-                ? 'border-purple-500 bg-purple-500/20 text-purple-300 font-medium'
-                : 'border-border bg-muted/30 text-muted-foreground',
+                ? 'border-fg bg-accent5 font-medium'
+                : 'border-fg/25 hover:border-fg hover:bg-bg2',
             )}
           >
-            <span>{tag.emoji}</span>
+            <span aria-hidden>{tag.emoji}</span>
             <span>{tag.label}</span>
           </button>
         ))}

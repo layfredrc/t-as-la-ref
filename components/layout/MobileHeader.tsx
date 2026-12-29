@@ -28,7 +28,9 @@ export function MobileHeader() {
     >
       <SidebarTrigger className='-ml-1' />
       <Separator orientation='vertical' className='mr-2 data-[orientation=vertical]:h-4' />
-      <span className='font-pprader uppercase text-sm tracking-wide truncate'>{title}</span>
+      <span className='font-rader font-bold italic uppercase text-sm tracking-wide truncate'>
+        {title}
+      </span>
     </header>
   )
 }

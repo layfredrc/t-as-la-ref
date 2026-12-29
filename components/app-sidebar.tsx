@@ -1,7 +1,16 @@
 'use client'
 
 import * as React from 'react'
-import { BookOpen, CirclePlus, LifeBuoy, Search, Send, TrendingUp, Trophy } from 'lucide-react'
+import {
+  BookOpen,
+  CirclePlus,
+  Clapperboard,
+  LifeBuoy,
+  Search,
+  Send,
+  TrendingUp,
+  Trophy,
+} from 'lucide-react'
 import { NavMain } from '@/components/nav-main'
 import { NavSecondary } from '@/components/nav-secondary'
 import { NavUser } from '@/components/nav-user'
@@ -22,8 +31,14 @@ import { Input } from './ui/input'
 import { useUserProfile } from '@/queryOptions/getUserProfile'
 import Link from 'next/link'
 
+// Les entrées en `#` sont des fonctionnalités à venir : on les garde au menu.
 const staticData = {
   navMain: [
+    {
+      title: 'Explorer les refs',
+      url: '/feed',
+      icon: Clapperboard,
+    },
     {
       title: 'Ajouter une ref',
       url: '/add',
@@ -97,9 +112,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   className='
             flex items-center justify-center
             w-[88px] h-[40px]
-            bg-white border-2 border-black
-            rounded-[8px]
-            shadow-[-4px_4px_0_#000]
+            bg-white border-2 border-fg
+            rounded-lg
+            shadow-badge-sm
           '
                 >
                   <Image
@@ -117,19 +132,25 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         </SidebarMenu>
       </SidebarHeader>
       <SidebarContent>
-        <div className='relative mt-4'>
-          <Search className='absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4' />
-          <Input type='text' placeholder='Trouver une ref' className='pl-9 bg-white' />
+        <div className='relative mx-2 mt-4'>
+          <Search
+            aria-hidden
+            className='pointer-events-none absolute left-2 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground'
+          />
+          <Input
+            type='text'
+            placeholder='Trouver une ref'
+            aria-label='Trouver une ref'
+            className='pl-8 bg-white'
+          />
         </div>
         {!userProfile && (
-          <div className='relative mt-4'>
+          <div className='mt-4 px-4'>
             <Dialog>
-              <DialogTrigger
-                asChild
-                className='ml-4 bg-accent5 px-4 py-2 order-2 border-black rounded-[8px]
-            shadow-[-4px_4px_0_#000] w-[60%] cursor-pointer hover:translate-y-1  transition-all ease-in delay-100'
-              >
-                <div className='font-supplymono text-fg text-center'>Connexion</div>
+              <DialogTrigger asChild>
+                <button type='button' className='cta-btn cta-btn--primary w-full'>
+                  Connexion
+                </button>
               </DialogTrigger>
               <LoginForm />
             </Dialog>

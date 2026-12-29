@@ -63,9 +63,9 @@ export const mediaTypeLabels: Record<MediaType, { label: string; emoji: string; 
   tiktok: { label: 'TikTok', emoji: '🖤', color: 'bg-zinc-900' },
   twitter: { label: 'Twitter / X', emoji: '⚫', color: 'bg-zinc-800' },
   instagram: { label: 'Instagram', emoji: '🟣', color: 'bg-purple-600' },
-  spotify: { label: 'Spotify', emoji: '🟢', color: 'bg-green-600' },
-  soundcloud: { label: 'SoundCloud', emoji: '🟠', color: 'bg-orange-500' },
+  spotify: { label: 'Spotify', emoji: '🟢', color: 'bg-green-700' },
+  soundcloud: { label: 'SoundCloud', emoji: '🟠', color: 'bg-orange-700' },
   facebook: { label: 'Facebook', emoji: '🔵', color: 'bg-blue-600' },
-  maps: { label: 'Google Maps', emoji: '📍', color: 'bg-blue-500' },
+  maps: { label: 'Google Maps', emoji: '📍', color: 'bg-blue-600' },
   video: { label: 'Vidéo', emoji: '🎬', color: 'bg-zinc-700' },
 }

@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar'
 import { toast } from 'sonner'
 import { Field, FieldLabel } from './ui/field'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { cn } from '@/lib/utils'
 import { userProfileKey } from '@/queryOptions/getUserProfile'
 
 const EXTENSION_PAR_TYPE: Record<string, string> = {
@@ -92,7 +93,7 @@ export default function ProfileSetupModal({ onComplete }: { onComplete: () => vo
       return true
     },
     onSuccess: async () => {
-      toast.info('Votre profil a été complété !')
+      toast.info('Profil complété !')
       await queryClient.invalidateQueries({ queryKey: userProfileKey })
       onComplete()
     },
@@ -119,13 +120,13 @@ export default function ProfileSetupModal({ onComplete }: { onComplete: () => vo
             <AvatarFallback className='rounded-lg'>REF</AvatarFallback>
           </Avatar>
           <div>
-            <label className='cursor-pointer text-sm font-medium text-primary hover:underline'>
+            <label className='cursor-pointer rounded-md text-sm font-medium text-primary underline underline-offset-4 focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-ring'>
               Modifier la photo
               <Input
                 type='file'
                 id='picture'
                 accept='image/*'
-                className='hidden'
+                className='sr-only'
                 onChange={handleUpload}
               />
             </label>
@@ -141,14 +142,22 @@ export default function ProfileSetupModal({ onComplete }: { onComplete: () => vo
             value={username}
             autoComplete='username'
             onChange={(e) => setUsername(e.target.value)}
+            aria-invalid={username.length > 0 && !isValidUsername(username)}
+            aria-describedby='username-hint'
           />
-          {!isValidUsername(username) && username.length > 0 && (
-            <p className='text-sm text-red-500'>
-              Lettres, chiffres et _ uniquement, entre 2 et 20 caractères.
-            </p>
-          )}
+          <p
+            id='username-hint'
+            className={cn(
+              'text-sm',
+              username.length > 0 && !isValidUsername(username)
+                ? 'text-destructive'
+                : 'text-muted-foreground',
+            )}
+          >
+            Lettres, chiffres et _ uniquement, entre 2 et 20 caractères.
+          </p>
           <Button onClick={handleSubmit} disabled={!username || updateUserMutation.isPending}>
-            {updateUserMutation.isPending ? 'Enregistrement...' : 'Enregistrer'}
+            {updateUserMutation.isPending ? 'Enregistrement…' : 'Enregistrer'}
           </Button>
         </Field>
       </DialogContent>

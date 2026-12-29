@@ -9,9 +9,11 @@ export default function Home() {
   return (
     <div className='page'>
       <Navbar />
-      <Hero />
-      <Manifest />
-      <MemeVortex />
+      <main>
+        <Hero />
+        <Manifest />
+        <MemeVortex />
+      </main>
     </div>
   )
 }

@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T21:39:52Z",
+  "title": "Design System: Ref de Zinzin",
+  "extensions": {
+    "colorMeta": {
+      "creme": {
+        "role": "neutral",
+        "displayName": "Crème",
+        "canonical": "#edf1e8",
+        "tonalRamp": [
+          "oklch(15% 0.004 125)",
+          "oklch(27% 0.007 125)",
+          "oklch(38% 0.009 125)",
+          "oklch(50% 0.01 125)",
+          "oklch(62% 0.01 125)",
+          "oklch(74% 0.008 125)",
+          "oklch(85% 0.005 125)",
+          "oklch(95% 0.002 125)"
+        ]
+      },
+      "sauge": {
+        "role": "neutral",
+        "displayName": "Sauge",
+        "canonical": "#d7dbd2",
+        "tonalRamp": [
+          "oklch(15% 0.005 125)",
+          "oklch(27% 0.008 125)",
+          "oklch(38% 0.011 125)",
+          "oklch(50% 0.012 125)",
+          "oklch(62% 0.012 125)",
+          "oklch(74% 0.01 125)",
+          "oklch(85% 0.006 125)",
+          "oklch(95% 0.002 125)"
+        ]
+      },
+      "encre": {
+        "role": "neutral",
+        "displayName": "Encre",
+        "canonical": "#141414",
+        "tonalRamp": [
+          "oklch(15% 0.0 0)",
+          "oklch(27% 0.0 0)",
+          "oklch(38% 0.0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0.0 0)",
+          "oklch(85% 0.0 0)",
+          "oklch(95% 0.0 0)"
+        ]
+      },
+      "corail": {
+        "role": "secondary",
+        "displayName": "Corail",
+        "canonical": "#ed6a5a",
+        "tonalRamp": [
+          "oklch(15% 0.064 29)",
+          "oklch(27% 0.112 29)",
+          "oklch(38% 0.144 29)",
+          "oklch(50% 0.16 29)",
+          "oklch(62% 0.16 29)",
+          "oklch(74% 0.128 29)",
+          "oklch(85% 0.08 29)",
+          "oklch(95% 0.032 29)"
+        ]
+      },
+      "beurre": {
+        "role": "secondary",
+        "displayName": "Beurre",
+        "canonical": "#f4f1bb",
+        "tonalRamp": [
+          "oklch(15% 0.032 107)",
+          "oklch(27% 0.056 107)",
+          "oklch(38% 0.072 107)",
+          "oklch(50% 0.08 107)",
+          "oklch(62% 0.08 107)",
+          "oklch(74% 0.064 107)",
+          "oklch(85% 0.04 107)",
+          "oklch(95% 0.016 107)"
+        ]
+      },
+      "teal": {
+        "role": "secondary",
+        "displayName": "Teal",
+        "canonical": "#9bc1bc",
+        "tonalRamp": [
+          "oklch(15% 0.02 188)",
+          "oklch(27% 0.035 188)",
+          "oklch(38% 0.045 188)",
+          "oklch(50% 0.05 188)",
+          "oklch(62% 0.05 188)",
+          "oklch(74% 0.04 188)",
+          "oklch(85% 0.025 188)",
+          "oklch(95% 0.01 188)"
+        ]
+      },
+      "prune": {
+        "role": "secondary",
+        "displayName": "Prune",
+        "canonical": "#5d576b",
+        "tonalRamp": [
+          "oklch(15% 0.014 298)",
+          "oklch(27% 0.025 298)",
+          "oklch(38% 0.032 298)",
+          "oklch(50% 0.035 298)",
+          "oklch(62% 0.035 298)",
+          "oklch(74% 0.028 298)",
+          "oklch(85% 0.018 298)",
+          "oklch(95% 0.007 298)"
+        ]
+      },
+      "lavande": {
+        "role": "primary",
+        "displayName": "Lavande",
+        "canonical": "#b6a6fe",
+        "tonalRamp": [
+          "oklch(15% 0.052 290)",
+          "oklch(27% 0.091 290)",
+          "oklch(38% 0.117 290)",
+          "oklch(50% 0.13 290)",
+          "oklch(62% 0.13 290)",
+          "oklch(74% 0.104 290)",
+          "oklch(85% 0.065 290)",
+          "oklch(95% 0.026 290)"
+        ]
+      },
+      "neon": {
+        "role": "primary",
+        "displayName": "Néon",
+        "canonical": "#6f4bff",
+        "tonalRamp": [
+          "oklch(15% 0.1 282)",
+          "oklch(27% 0.175 282)",
+          "oklch(38% 0.225 282)",
+          "oklch(50% 0.25 282)",
+          "oklch(62% 0.25 282)",
+          "oklch(74% 0.2 282)",
+          "oklch(85% 0.125 282)",
+          "oklch(95% 0.05 282)"
+        ]
+      },
+      "neon-ocean": {
+        "role": "tertiary",
+        "displayName": "Néon océan",
+        "canonical": "#00b3ff",
+        "tonalRamp": [
+          "oklch(15% 0.068 238)",
+          "oklch(27% 0.119 238)",
+          "oklch(38% 0.153 238)",
+          "oklch(50% 0.17 238)",
+          "oklch(62% 0.17 238)",
+          "oklch(74% 0.136 238)",
+          "oklch(85% 0.085 238)",
+          "oklch(95% 0.034 238)"
+        ]
+      },
+      "neon-end": {
+        "role": "tertiary",
+        "displayName": "Fin de néon",
+        "canonical": "#a855f7",
+        "tonalRamp": [
+          "oklch(15% 0.092 304)",
+          "oklch(27% 0.161 304)",
+          "oklch(38% 0.207 304)",
+          "oklch(50% 0.23 304)",
+          "oklch(62% 0.23 304)",
+          "oklch(74% 0.184 304)",
+          "oklch(85% 0.115 304)",
+          "oklch(95% 0.046 304)"
+        ]
+      },
+      "or": {
+        "role": "tertiary",
+        "displayName": "Or",
+        "canonical": "#f5a524",
+        "tonalRamp": [
+          "oklch(15% 0.064 72)",
+          "oklch(27% 0.112 72)",
+          "oklch(38% 0.144 72)",
+          "oklch(50% 0.16 72)",
+          "oklch(62% 0.16 72)",
+          "oklch(74% 0.128 72)",
+          "oklch(85% 0.08 72)",
+          "oklch(95% 0.032 72)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Titres de page."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Titres de ref et de section."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Contexte, aide, commentaires."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Tags, compteurs, dates, boutons de marque."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "h2 par défaut."
+      },
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "h3 par défaut."
+      }
+    },
+    "shadows": [
+      {
+        "name": "badge",
+        "value": "-8px 8px 0 #141414",
+        "purpose": "Logo de la home en desktop."
+      },
+      {
+        "name": "badge-sm",
+        "value": "-4px 4px 0 #141414",
+        "purpose": "Boutons de marque, petits logos."
+      }
+    ],
+    "motion": [
+      {
+        "name": "bouton",
+        "value": "transform 150ms ease-out",
+        "purpose": "Survol des boutons de marque."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "home",
+        "value": "1000px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Bouton de marque",
+      "kind": "button",
+      "refersTo": "button-brand",
+      "description": "Appel principal : connexion, retour après erreur.",
+      "html": "<button class=\"ds-brand\">Connexion</button>",
+      "css": ".ds-brand{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:2px solid var(--fg);border-radius:8px;background:var(--accent5);color:var(--fg);font:14px 'Supply Mono',monospace;box-shadow:-4px 4px 0 var(--fg);cursor:pointer;transition:transform 150ms ease-out}.ds-brand:hover{transform:translateY(-2px)}.ds-brand:active{transform:none}.ds-brand:focus-visible{outline:2px solid var(--fg);outline-offset:3px}"
+    },
+    {
+      "name": "Bouton de marque secondaire",
+      "kind": "button",
+      "refersTo": "button-brand-secondary",
+      "description": "Ajouter une ref, dans le manifeste.",
+      "html": "<button class=\"ds-brand2\">Ajouter une ref</button>",
+      "css": ".ds-brand2{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:2px solid var(--fg);border-radius:8px;background:#fff;color:var(--fg);font:14px 'Supply Mono',monospace;box-shadow:-4px 4px 0 var(--fg);cursor:pointer;transition:transform 150ms ease-out}.ds-brand2:hover{transform:translateY(-2px)}.ds-brand2:active{transform:none}.ds-brand2:focus-visible{outline:2px solid var(--fg);outline-offset:3px}"
+    },
+    {
+      "name": "Bouton d'action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Valider dans un formulaire ou une carte.",
+      "html": "<button class=\"ds-act\">Suivant</button>",
+      "css": ".ds-act{height:36px;padding:8px 16px;border:0;border-radius:8px;background:var(--fg);color:var(--bg);font:500 14px Satoshi,sans-serif;cursor:pointer}.ds-act:hover{opacity:.9}.ds-act:active{opacity:.8}.ds-act:focus-visible{outline:2px solid var(--neon);outline-offset:2px}"
+    },
+    {
+      "name": "Tags de ref",
+      "kind": "chip",
+      "refersTo": "tag-type",
+      "description": "Une couleur par axe : type, origine, vibe.",
+      "html": "<span class=\"ds-tag ds-tag-a\">Son / Musique</span> <span class=\"ds-tag ds-tag-b\">FrenchCore</span> <span class=\"ds-tag ds-tag-c\">Gen Z</span>",
+      "css": ".ds-tag{display:inline-block;padding:4px 10px;border:2px solid var(--fg);border-radius:9999px;color:var(--fg);font:12px 'Supply Mono',monospace}.ds-tag-a{background:var(--accent1)}.ds-tag-b{background:var(--accent5)}.ds-tag-c{background:var(--accent3)}"
+    },
+    {
+      "name": "Champ",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Saisie de formulaire.",
+      "html": "<input class=\"ds-in\" aria-label=\"E-mail\" placeholder=\"toi@exemple.fr\">",
+      "css": ".ds-in{height:36px;padding:4px 12px;border:1px solid var(--fg);border-radius:8px;background:transparent;color:var(--fg);font:14px Satoshi,sans-serif}.ds-in:focus-visible{outline:0;border-color:var(--neon);box-shadow:0 0 0 3px color-mix(in srgb,var(--neon) 50%,transparent)}"
+    },
+    {
+      "name": "Panneau",
+      "kind": "card",
+      "description": "Contexte, baromètre, débat.",
+      "html": "<div class=\"ds-card\">Le contexte de la ref.</div>",
+      "css": ".ds-card{padding:20px;border:2px solid var(--fg);border-radius:10px;background:var(--bg2);color:var(--fg);font:16px/1.5 Satoshi,sans-serif}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Le carnet de stickers d'internet",
+    "overview": "Une page crème, de l'encre noire, et des pastilles de couleur collées dessus. Le trait est franc, les titres penchent, les ombres sont décalées comme un autocollant qui se soulève. L'app est joueuse et bavarde, mais chaque écran reste lisible d'un coup d'œil.\n\nLa home pousse le même langage plus loin : la photo qui arrive petite et penchée, puis remplit l'écran, est la signature du site. La page passe ensuite au noir pour le manifeste et le vortex, où le néon électrique prend le relais. Ce néon appartient aux médias du vortex, pas aux écrans de l'app.",
+    "keyCharacteristics": [
+      "Fond crème, encre presque noire, accents posés en aplats.",
+      "Traits de 2px et ombre dure décalée vers le bas à gauche.",
+      "Titres Rader gras, italiques, en capitales.",
+      "Labels en Supply Mono, texte courant en Satoshi.",
+      "Tutoiement partout, ton de la culture internet."
+    ],
+    "rules": [
+      {
+        "name": "The Ink On Colour Rule",
+        "body": "Sur un aplat d'accent, le texte est à l'encre. Seul le Néon (#6f4bff) porte du texte blanc.",
+        "section": "colors"
+      },
+      {
+        "name": "The Vortex Rule",
+        "body": "Bordures et halos électriques restent sur les médias du vortex.",
+        "section": "colors"
+      },
+      {
+        "name": "The Leaning Title Rule",
+        "body": "Tout `h1`, `h2`, `h3` est Rader gras, italique, en capitales. Le style vient de la base CSS : un composant ne règle que la taille.",
+        "section": "typography"
+      },
+      {
+        "name": "The Down-Left Rule",
+        "body": "L'ombre tombe toujours en bas à gauche, à l'encre, sans flou.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** écrire `bg-bg2`, `text-fg/70`, `border-fg` : toute la palette est déclarée dans `@theme`.",
+      "**Do** passer par `RefTag` et `Pill` pour toute pastille de ref.",
+      "**Do** tutoyer, et dire dans une erreur ce qui a raté et quoi faire.",
+      "**Do** couper ou figer les animations sous « réduire les animations »."
+    ],
+    "donts": [
+      "**Don't** retirer ni affaiblir l'arrivée de la photo dans la hero : c'est la marque.",
+      "**Don't** poser de texte blanc sur Néon océan, or ou lavande.",
+      "**Don't** modifier `components/ui/` : changer le token dans `globals.css`.",
+      "**Don't** ajouter de néon au terminal du vortex ni aux écrans de l'app, ni de stickers pastel au vortex.",
+      "**Don't** ajouter un violet : lavande et néon couvrent les deux rôles."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "8e0e210b86e6a9f1154105e04ca3e9af53c5d58de3498da7875f86ce8934fa9a"
+  }
+}

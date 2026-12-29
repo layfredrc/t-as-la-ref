@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+/* Pas de thème sombre : la variante reste déclarée pour que les `dark:` de
+   components/ui/ ne suivent pas le réglage système. */
 @custom-variant dark (&:is(.dark *));
 
 /* Polices en WOFF2 (≈ 3× plus léger que le TTF d'origine). Les fichiers
@@ -104,8 +106,6 @@
   --accent3: #9bc1bc;
   --accent4: #5d576b;
   --accent5: #b6a6fe;
-  --stepper: #635bb6;
-
   /* Néon — accents interactifs « techie ».
      accent5 (#b6a6fe) reste le violet doux du design system ; ces deux tons
      saturés lui servent d'état actif (focus, sélection, gradients). */
@@ -116,37 +116,35 @@
   --lh-095: 0.95;
   --track-tightish: -0.01em;
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+
+  /* Rôles shadcn, branchés sur la marque : c'est ce qui met components/ui/ aux
+     couleurs du site sans y toucher. */
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card: var(--bg);
+  --card-foreground: var(--fg);
+  --popover: var(--bg);
+  --popover-foreground: var(--fg);
+  --primary: var(--fg);
+  --primary-foreground: var(--bg);
+  --secondary: var(--bg2);
+  --secondary-foreground: var(--fg);
+  --muted: var(--bg2);
+  --muted-foreground: color-mix(in srgb, var(--fg) 70%, var(--bg));
+  --accent: var(--bg2);
+  --accent-foreground: var(--fg);
+  --destructive: oklch(0.5 0.2 27);
+  --border: color-mix(in srgb, var(--fg) 25%, var(--bg));
+  --input: var(--fg);
+  --ring: var(--neon);
+  --sidebar: var(--bg);
+  --sidebar-foreground: var(--fg);
+  --sidebar-primary: var(--fg);
+  --sidebar-primary-foreground: var(--bg);
+  --sidebar-accent: var(--bg2);
+  --sidebar-accent-foreground: var(--fg);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 /* ==== Base (typography globale) ==== */
@@ -177,6 +175,7 @@
     line-height: var(--lh-095);
     letter-spacing: var(--track-tightish);
     font-weight: 700;
+    font-style: italic;
   }
   /* Tailles fluides : les 5rem fixes débordaient d'un écran de 375px. */
   h1 {
@@ -192,60 +191,6 @@
 
 /* ==== Utilities (sans toucher à tailwind.config) ==== */
 @layer utilities {
-  /* couleurs via variables */
-  .bg-bg {
-    background-color: var(--bg);
-  }
-  .bg-bg2 {
-    background-color: var(--bg2);
-  }
-  .bg-fg {
-    background-color: var(--fg);
-  }
-  .text-fg {
-    color: var(--fg);
-  }
-  .bg-accent1 {
-    background-color: var(--accent1);
-  }
-  .bg-accent2 {
-    background-color: var(--accent2);
-  }
-  .bg-accent3 {
-    background-color: var(--accent3);
-  }
-  .bg-accent4 {
-    background-color: var(--accent4);
-  }
-  .bg-accent5 {
-    background-color: var(--accent5);
-  }
-  .text-accent1 {
-    color: var(--accent1);
-  }
-  .text-accent2 {
-    color: var(--accent2);
-  }
-  .text-accent3 {
-    color: var(--accent3);
-  }
-  .text-accent4 {
-    color: var(--accent4);
-  }
-  .text-accent5 {
-    color: var(--accent5);
-  }
-
-  /* néon */
-  .text-neon {
-    color: var(--neon);
-  }
-  .bg-neon {
-    background-color: var(--neon);
-  }
-  .border-neon {
-    border-color: var(--neon);
-  }
   .bg-neon-gradient {
     background-image: linear-gradient(
       135deg,
@@ -261,10 +206,6 @@
     box-shadow:
       0 0 0 3px color-mix(in srgb, var(--neon) 32%, transparent),
       0 0 18px color-mix(in srgb, var(--neon) 40%, transparent);
-  }
-
-  .border-neon-soft {
-    border-color: color-mix(in srgb, var(--neon) 38%, transparent);
   }
 
   /* ── Baromètres 1–5 ──────────────────────────────────────
@@ -334,12 +275,14 @@
 
   /* Palier « Légendaire » — dégradé violet → or en mouvement */
   .badge-legendaire {
+    /* Teintes claires : l'encre y reste lisible (≥ 7:1) à tout instant du
+       défilement. Du blanc sur l'or tombait à 2:1. */
     background-image: linear-gradient(
       100deg,
-      var(--neon) 0%,
-      var(--neon-end) 35%,
+      var(--accent5) 0%,
+      color-mix(in srgb, var(--neon-end) 55%, white) 35%,
       var(--gold) 65%,
-      var(--neon) 100%
+      var(--accent5) 100%
     );
     background-size: 300% 100%;
     animation: legendaire-pan 4s linear infinite;
@@ -370,39 +313,6 @@
       inset 0 1px 0 rgb(255 255 255 / 0.2);
   }
 
-  /* stepper */
-  .bg-stepper {
-    background-color: var(--stepper);
-  }
-  .text-stepper {
-    color: var(--stepper);
-  }
-  .border-stepper {
-    border-color: var(--stepper);
-  }
-  .bg-stepper\/20 {
-    background-color: color-mix(in srgb, var(--stepper) 20%, transparent);
-  }
-
-  /* font helpers */
-  .font-rader {
-    font-family: 'PPRader', system-ui, sans-serif;
-  }
-
-  .font-supplymono {
-    font-family: 'Supply Mono', monospace;
-  }
-  .font-pprader {
-    font-family: 'PPRader', system-ui, sans-serif;
-  }
-
-  .leading-095 {
-    line-height: var(--lh-095);
-  }
-  .tracking-tightish {
-    letter-spacing: var(--track-tightish);
-  }
-
   /* Rangée défilante sans barre visible — tags du feed sur mobile */
   .no-scrollbar {
     scrollbar-width: none;
@@ -410,27 +320,6 @@
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
-  }
-
-  /* shadow recto "badge" (équivalent -8px 8px 0 #000) */
-  .shadow-badge {
-    box-shadow: -8px 8px 0 #000;
-  }
-
-  /* Capsule logo : conteneur + pseudo-shadow, coins nets même avec gros traits */
-  .badge {
-    position: relative;
-    border-radius: 13px; /* même rayon partout */
-    background: #fff;
-    border: 4px solid #000;
-  }
-  .badge::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 13px; /* identique au parent */
-    box-shadow: -8px 8px 0 #000; /* ombre externe indépendante */
-    pointer-events: none;
   }
 }
 
@@ -442,34 +331,20 @@ button:not(:disabled),
   cursor: pointer;
 }
 
+/* Anneau de focus commun. Celui de shadcn (`ring/50`) n'atteint pas 3:1 sur la
+   crème. Hors calque pour passer devant son `outline-none`. */
+:where(a, button, [role='button'], summary):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
 body {
   background-color: var(--page-bg, var(--bg));
   color: var(--fg);
 }
 
-.page h1,
-.page h2,
-.page h3 {
-  text-transform: uppercase;
-  font-family: 'PPRader';
-  font-style: italic;
-  line-height: 0.95;
-}
-
-.page h1 {
-  font-size: clamp(2.5rem, 10vw, 5rem);
-}
-
-.page h2 {
-  font-size: clamp(2rem, 8vw, 4rem);
-}
-
-.page h3 {
-  font-size: clamp(1.5rem, 5vw, 2rem);
-}
-
-/* Bouton de la home (« Ajouter une ref » du manifeste) : contour avec
-   l'ombre décalée du design system. 44px de haut : la cible tactile
+/* Bouton de marque (manifeste, connexion) : contour avec l'ombre décalée
+   du design system. 44px de haut : la cible tactile
    minimale. */
 .cta-btn {
   display: inline-flex;
@@ -491,6 +366,12 @@ body {
   box-shadow: -4px 4px 0 var(--fg);
 }
 
+.cta-btn--primary {
+  background-color: var(--accent5);
+  color: var(--fg);
+  box-shadow: -4px 4px 0 var(--fg);
+}
+
 .cta-btn:hover {
   transform: translateY(-2px);
 }
@@ -507,7 +388,6 @@ body {
 .cta-btn--secondary:focus-visible {
   outline-color: var(--fg);
 }
-
 
 @media (prefers-reduced-motion: reduce) {
   .cta-btn {
@@ -589,6 +469,26 @@ html.lenis {
   /* Corps de texte en Satoshi (voir CLAUDE.md) — Tailwind v4 dérive la police
      par défaut de `--font-sans`. */
   --font-sans: 'Satoshi', ui-sans-serif, system-ui, sans-serif;
+  --font-rader: 'PPRader', system-ui, sans-serif;
+  --font-supplymono: 'Supply Mono', monospace;
+
+  /* Palette de marque. Déclarée ici, chaque couleur a d'office ses variantes
+     (`text-fg/70`, `hover:bg-accent5`) ; une classe écrite à la main, non. */
+  --color-bg: var(--bg);
+  --color-bg2: var(--bg2);
+  --color-fg: var(--fg);
+  --color-accent1: var(--accent1);
+  --color-accent2: var(--accent2);
+  --color-accent3: var(--accent3);
+  --color-accent4: var(--accent4);
+  --color-accent5: var(--accent5);
+  --color-neon: var(--neon);
+  --color-neon-ocean: var(--neon-ocean);
+
+  /* Ombre décalée, signature du logo et des boutons. */
+  --shadow-badge: -8px 8px 0 var(--fg);
+  --shadow-badge-sm: -4px 4px 0 var(--fg);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -611,11 +511,6 @@ html.lenis {
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -626,40 +521,6 @@ html.lenis {
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -667,30 +528,6 @@ html.lenis {
   body {
     @apply bg-background text-foreground;
   }
-}
-
-.hero img,
-.banner-img img {
-  border-radius: 1rem;
-}
-
-.about,
-.outro {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-  text-align: center;
-}
-
-.about h3 {
-  width: 65%;
-  margin: 0 auto 1.5rem auto;
-}
-
-.about p {
-  width: 35%;
-  margin: 0 auto;
 }
 
 /* ─── MediaSourcePicker — travelling border ─────────────────────────────── */

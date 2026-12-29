@@ -9,6 +9,7 @@ import { CommentSection } from '@/components/ref/CommentSection'
 import { LikeButton } from '@/components/ref/LikeButton'
 import { BarometerReadout } from '@/components/ref/Barometer'
 import { BarometerVote } from '@/components/ref/BarometerVote'
+import { Pill, RefTag } from '@/components/ref/RefTag'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import type { BarometerVote as BarometerVoteValue, MediaType, Tag } from '@/lib/types'
 import { mediaTypeLabels } from '@/lib/utils/detectMediaType'
@@ -21,13 +22,6 @@ const scoreCultureLabel: Record<string, string> = {
   inconnu: 'Inconnu 🤷',
   'gen-z': 'Only Gen Z ⚡',
   cultissime: 'Cultissime 🏆',
-}
-
-// Couleur par axe de tag — cohérent avec la RefCard du feed.
-const tagColorByType: Record<Tag['type'], string> = {
-  type_ref: 'bg-[var(--accent1)]',
-  origine: 'bg-[var(--accent5)]',
-  vibe: 'bg-[var(--accent3)]',
 }
 
 const REF_SELECT = `
@@ -122,11 +116,11 @@ export default async function RefPage({ params }: Props) {
   const username = author?.username ?? 'anonyme'
 
   return (
-    <main className='min-h-screen bg-[var(--bg)] px-4 py-8 sm:py-12'>
+    <div className='min-h-screen bg-bg px-4 py-8 sm:py-12'>
       <div className='max-w-2xl mx-auto flex flex-col gap-8'>
         <Link
           href='/feed'
-          className='flex items-center gap-2 font-supplymono text-sm text-[var(--fg)]/70 hover:text-[var(--fg)] transition-colors w-fit'
+          className='flex items-center gap-2 font-supplymono text-sm text-fg/70 hover:text-fg transition-colors w-fit'
         >
           <ArrowLeft className='w-4 h-4' />
           Retour au feed
@@ -142,15 +136,15 @@ export default async function RefPage({ params }: Props) {
             </span>
           )}
 
-          <h1 className='font-rader uppercase text-3xl sm:text-5xl leading-[0.95] text-[var(--fg)] break-words hyphens-auto'>
+          <h1 className='text-3xl sm:text-5xl leading-[0.95] break-words hyphens-auto'>
             {ref.titre}
           </h1>
 
           <div className='flex flex-wrap items-center gap-2'>
-            <span className='font-supplymono text-xs text-[var(--fg)]/70'>Score Culture 🔥</span>
-            <span className='font-supplymono text-xs px-2.5 py-1 rounded-full border-2 border-black bg-[var(--accent2)] text-[var(--fg)]'>
+            <span className='font-supplymono text-xs text-fg/70'>Score Culture 🔥</span>
+            <Pill className='bg-accent2'>
               {scoreCultureLabel[ref.score_culture] ?? ref.score_culture}
-            </span>
+            </Pill>
           </div>
 
           <BarometerReadout
@@ -162,12 +156,7 @@ export default async function RefPage({ params }: Props) {
 
           <div className='flex flex-wrap gap-2'>
             {tags.map((tag) => (
-              <span
-                key={tag.id}
-                className={`font-supplymono text-xs px-2.5 py-1 rounded-full border-2 border-black text-[var(--fg)] ${tagColorByType[tag.type]}`}
-              >
-                {tag.emoji} {tag.label}
-              </span>
+              <RefTag key={tag.id} tag={tag} />
             ))}
           </div>
         </header>
@@ -183,17 +172,15 @@ export default async function RefPage({ params }: Props) {
           <MediaEmbed
             url={ref.media_url}
             mediaType={ref.media_type as MediaType}
-            className='w-full max-w-sm md:max-w-sm lg:max-w-sm xl:max-w-sm 2xl:max-w-sm rounded-2xl border-2 border-black'
+            className='w-full max-w-sm md:max-w-sm lg:max-w-sm xl:max-w-sm 2xl:max-w-sm rounded-2xl border-2 border-fg'
           />
         </div>
 
         {/* ── Contexte ─────────────────────────────────────────── */}
         {ref.contexte && (
-          <div className='border-2 border-black rounded-lg bg-[var(--bg2)] p-5 flex flex-col gap-2'>
-            <span className='font-supplymono text-xs uppercase text-[var(--fg)]/70'>
-              Le contexte
-            </span>
-            <p className='text-[var(--fg)]/85 whitespace-pre-wrap'>{ref.contexte}</p>
+          <div className='border-2 border-fg rounded-lg bg-bg2 p-5 flex flex-col gap-2'>
+            <span className='font-supplymono text-xs uppercase text-fg/70'>Le contexte</span>
+            <p className='text-fg/85 whitespace-pre-wrap'>{ref.contexte}</p>
           </div>
         )}
 
@@ -202,7 +189,7 @@ export default async function RefPage({ params }: Props) {
             {hashtags.map((label) => (
               <span
                 key={label}
-                className='font-supplymono text-xs px-2 py-0.5 rounded-full bg-[var(--bg2)] text-[var(--fg)]/70'
+                className='font-supplymono text-xs px-2 py-0.5 rounded-full bg-bg2 text-fg/70'
               >
                 #{label}
               </span>
@@ -224,7 +211,7 @@ export default async function RefPage({ params }: Props) {
         {/* ── Auteur + actions ─────────────────────────────────── */}
         <div className='flex items-center justify-between gap-4 border-t-2 border-black/10 pt-6'>
           <div className='flex items-center gap-3 min-w-0'>
-            <Avatar className='w-10 h-10 shrink-0 border-2 border-black'>
+            <Avatar className='w-10 h-10 shrink-0 border-2 border-fg'>
               {author?.profile_picture && (
                 <AvatarImage src={author.profile_picture} alt={username} />
               )}
@@ -233,8 +220,8 @@ export default async function RefPage({ params }: Props) {
               </AvatarFallback>
             </Avatar>
             <div className='flex flex-col min-w-0'>
-              <span className='font-supplymono text-sm text-[var(--fg)] truncate'>@{username}</span>
-              <span className='font-supplymono text-xs text-[var(--fg)]/70'>
+              <span className='font-supplymono text-sm text-fg truncate'>@{username}</span>
+              <span className='font-supplymono text-xs text-fg/70'>
                 {new Date(ref.created_at).toLocaleDateString('fr-FR', { dateStyle: 'long' })}
               </span>
             </div>
@@ -248,6 +235,6 @@ export default async function RefPage({ params }: Props) {
         {/* ── Débat ────────────────────────────────────────────── */}
         <CommentSection refId={ref.id} commentsCount={ref.comments_count ?? 0} />
       </div>
-    </main>
+    </div>
   )
 }

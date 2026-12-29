@@ -54,12 +54,15 @@ export function AddRefForm() {
           return (
             <Fragment key={label}>
               {/* Mobile : circle + label en colonne / Desktop : circle + label en ligne */}
-              <div className='flex flex-col items-center gap-1 sm:flex-row sm:gap-2'>
+              <div
+                aria-current={isActive ? 'step' : undefined}
+                className='flex flex-col items-center gap-1 sm:flex-row sm:gap-2'
+              >
                 <div
                   className={cn(
                     'flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold transition-colors shrink-0',
-                    isCompleted && 'bg-stepper text-white',
-                    isActive && 'bg-stepper/20 border border-stepper text-stepper',
+                    isCompleted && 'bg-fg text-bg',
+                    isActive && 'border-2 border-fg bg-accent5 text-fg',
                     !isCompleted && !isActive && 'bg-muted text-muted-foreground',
                   )}
                 >
@@ -77,7 +80,7 @@ export function AddRefForm() {
               {/* Connecteur centré sur le cercle (mt-3 = 12px = moitié de h-6) */}
               {index < STEPS.length - 1 && (
                 <div
-                  className={cn('h-px w-4 shrink-0 mt-3', isCompleted ? 'bg-stepper' : 'bg-border')}
+                  className={cn('h-px w-4 shrink-0 mt-3', isCompleted ? 'bg-fg' : 'bg-border')}
                 />
               )}
             </Fragment>

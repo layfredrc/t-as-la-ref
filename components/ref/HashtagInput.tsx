@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useId, useRef, useCallback } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -19,6 +19,7 @@ function normalizeTag(raw: string): string {
 }
 
 export function HashtagInput({ value, onChange, maxTags = 10 }: HashtagInputProps) {
+  const inputId = useId()
   const [inputText, setInputText] = useState('')
   const [suggestions, setSuggestions] = useState<HashtagSuggestion[]>([])
   const [dropdownOpen, setDropdownOpen] = useState(false)
@@ -108,18 +109,17 @@ export function HashtagInput({ value, onChange, maxTags = 10 }: HashtagInputProp
 
   return (
     <div className='flex flex-col gap-2'>
-      <label className='text-sm font-medium text-[var(--fg)]'>
-        Hashtags{' '}
-        <span className='text-[var(--fg)]/40 font-normal font-supplymono'>(optionnel)</span>
+      <label htmlFor={inputId} className='text-sm font-medium text-fg'>
+        Hashtags <span className='text-fg/70 font-normal font-supplymono'>(optionnel)</span>
       </label>
-      <p className='text-xs text-[var(--fg)]/50 -mt-1'>
+      <p className='text-xs text-fg/70 -mt-1'>
         Ajoute des précisions que les catégories ne couvrent pas
       </p>
 
       <div
         ref={containerRef}
         className={cn(
-          'relative flex flex-wrap gap-1.5 min-h-10 p-2 rounded-lg border border-border bg-background',
+          'relative flex flex-wrap gap-1.5 min-h-10 p-2 rounded-lg border border-input bg-background',
           'focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-0',
           atMax && 'opacity-60',
         )}
@@ -129,7 +129,7 @@ export function HashtagInput({ value, onChange, maxTags = 10 }: HashtagInputProp
         {value.map((tag) => (
           <span
             key={tag}
-            className='flex items-center gap-1.5 bg-[var(--fg)] text-[var(--bg)] border border-[var(--fg)] rounded-full px-2.5 py-0.5 text-xs font-supplymono'
+            className='flex items-center gap-1.5 bg-fg text-bg border border-fg rounded-full px-2.5 py-0.5 text-xs font-supplymono'
           >
             #{tag}
             <button
@@ -138,7 +138,7 @@ export function HashtagInput({ value, onChange, maxTags = 10 }: HashtagInputProp
                 e.stopPropagation()
                 removeTag(tag)
               }}
-              className='hover:opacity-60 transition-opacity'
+              className='-mr-1.5 flex size-6 items-center justify-center rounded-full transition-opacity hover:opacity-60'
               aria-label={`Retirer #${tag}`}
             >
               <X className='w-3 h-3' />
@@ -152,7 +152,7 @@ export function HashtagInput({ value, onChange, maxTags = 10 }: HashtagInputProp
             {GHOST_SUGGESTIONS.map((g) => (
               <span
                 key={g}
-                className='flex items-center gap-1 border border-dashed border-[var(--fg)]/20 text-[var(--fg)]/30 rounded-full px-2.5 py-0.5 text-xs font-supplymono'
+                className='flex items-center gap-1 border border-dashed border-fg/20 text-fg/70 rounded-full px-2.5 py-0.5 text-xs font-supplymono'
               >
                 #{g}
               </span>
@@ -163,6 +163,7 @@ export function HashtagInput({ value, onChange, maxTags = 10 }: HashtagInputProp
         {/* Input */}
         {!atMax && (
           <input
+            id={inputId}
             ref={inputRef}
             type='text'
             value={inputText}
@@ -170,8 +171,7 @@ export function HashtagInput({ value, onChange, maxTags = 10 }: HashtagInputProp
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
             placeholder={value.length === 0 ? 'Tape un mot + Espace' : ''}
-            className='flex-1 min-w-24 bg-transparent outline-none text-sm text-[var(--fg)] placeholder:text-[var(--fg)]/30'
-            aria-label='Ajouter un hashtag'
+            className='flex-1 min-w-44 bg-transparent outline-none text-sm text-fg placeholder:text-fg/70'
           />
         )}
 
@@ -184,17 +184,17 @@ export function HashtagInput({ value, onChange, maxTags = 10 }: HashtagInputProp
                 type='button'
                 onMouseDown={(e) => e.preventDefault()} // prevent input blur before click
                 onClick={() => handleSuggestionClick(s.label)}
-                className='flex items-center justify-between w-full px-3 py-2 text-sm hover:bg-[var(--bg2)] transition-colors text-left'
+                className='flex items-center justify-between w-full px-3 py-2 text-sm hover:bg-bg2 transition-colors text-left'
               >
-                <span className='font-supplymono text-[var(--fg)]'>#{s.label}</span>
-                <span className='text-xs text-[var(--fg)]/40 tabular-nums'>{s.count}</span>
+                <span className='font-supplymono text-fg'>#{s.label}</span>
+                <span className='text-xs text-fg/70 tabular-nums'>{s.count}</span>
               </button>
             ))}
           </div>
         )}
       </div>
 
-      {atMax && <p className='text-xs text-[var(--fg)]/40'>Maximum {maxTags} hashtags atteint.</p>}
+      {atMax && <p className='text-xs text-fg/70'>Maximum {maxTags} hashtags atteint.</p>}
     </div>
   )
 }

@@ -15,7 +15,7 @@ import {
 import type { AddRefFormData, Ref, Tag, TagsByType } from '@/lib/types'
 import { estVideoMedia, mediaTypeLabels } from '@/lib/utils/detectMediaType'
 import { MediaEmbed } from './MediaEmbed'
-import { Badge } from '@/components/ui/badge'
+import { Pill, RefTag } from '@/components/ref/RefTag'
 import { Button } from '@/components/ui/button'
 import { LikeButton } from './LikeButton'
 import { BarometerReadout } from './Barometer'
@@ -91,32 +91,20 @@ function DetailsRef({ ref_data, surImage, onReplier }: DetailsRefProps) {
 
       <div className='flex items-center gap-2'>
         {/* Le libellé disparaît sur mobile : le badge se suffit. */}
-        <span className='hidden text-xs font-supplymono text-[var(--fg)]/70 sm:inline'>
+        <span className='hidden text-xs font-supplymono text-fg/70 sm:inline'>
           Score Culture 🔥
         </span>
-        <Badge variant='secondary' className='text-xs'>
+        <Pill className='bg-accent2'>
           {scoreCultureLabel[ref_data.score_culture] ?? ref_data.score_culture}
-        </Badge>
+        </Pill>
       </div>
 
       {/* Une seule ligne défilante sur mobile : trois tags qui passent à la
           ligne, c'est 60px de contenu masqué en plus. */}
       <div className='no-scrollbar flex flex-row gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible'>
-        {tagTypeRef && (
-          <Badge className='shrink-0 bg-[var(--accent1)] text-[var(--fg)]'>
-            {tagTypeRef.emoji} {tagTypeRef.label}
-          </Badge>
-        )}
-        {tagOrigine && (
-          <Badge className='shrink-0 bg-[var(--accent5)] text-[var(--fg)]'>
-            {tagOrigine.emoji} {tagOrigine.label}
-          </Badge>
-        )}
-        {tagVibe && (
-          <Badge className='shrink-0 bg-[var(--accent3)] text-[var(--fg)]'>
-            {tagVibe.emoji} {tagVibe.label}
-          </Badge>
-        )}
+        {tagTypeRef && <RefTag tag={tagTypeRef} />}
+        {tagOrigine && <RefTag tag={tagOrigine} />}
+        {tagVibe && <RefTag tag={tagVibe} />}
       </div>
 
       {ref_data.contexte && (
@@ -124,8 +112,8 @@ function DetailsRef({ ref_data, surImage, onReplier }: DetailsRefProps) {
           className={cn(
             'line-clamp-3 text-sm',
             surImage
-              ? 'text-white/85 drop-shadow-[0_1px_3px_rgba(20,20,20,0.8)] sm:text-[var(--fg)]/70 sm:drop-shadow-none'
-              : 'text-[var(--fg)]/70',
+              ? 'text-white/85 drop-shadow-[0_1px_3px_rgba(20,20,20,0.8)] sm:text-fg/70 sm:drop-shadow-none'
+              : 'text-fg/70',
           )}
         >
           {ref_data.contexte}
@@ -147,9 +135,7 @@ function DetailsRef({ ref_data, surImage, onReplier }: DetailsRefProps) {
         aria-expanded
         className={cn(
           'flex w-fit items-center gap-1 font-supplymono text-[11px] sm:hidden',
-          surImage
-            ? 'text-white/90 drop-shadow-[0_1px_3px_rgba(20,20,20,0.8)]'
-            : 'text-[var(--fg)]/70',
+          surImage ? 'text-white/90 drop-shadow-[0_1px_3px_rgba(20,20,20,0.8)]' : 'text-fg/70',
         )}
       >
         <ChevronUp className='h-3.5 w-3.5' />
@@ -174,16 +160,14 @@ type BarreActionsProps = {
 function BarreActions({ ref_data, solide, boutonSon }: BarreActionsProps) {
   const rond = cn(
     'flex h-9 w-9 items-center justify-center rounded-full transition-all hover:scale-110 sm:h-11 sm:w-11',
-    solide
-      ? 'border-2 border-black bg-[var(--bg2)] hover:bg-[var(--accent2)]'
-      : 'hover:bg-white/15',
+    solide ? 'border-2 border-fg bg-bg2 hover:bg-accent2' : 'hover:bg-white/15',
   )
   const icone = solide
-    ? 'h-5 w-5 text-[var(--fg)]'
+    ? 'h-5 w-5 text-fg'
     : 'h-6 w-6 fill-white text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)] sm:h-7 sm:w-7'
   const compteur = cn(
     'font-supplymono text-xs tabular-nums',
-    solide ? 'text-[var(--fg)]/70' : 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]',
+    solide ? 'text-fg/70' : 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.45)]',
   )
 
   return (
@@ -259,14 +243,14 @@ function CarteStatique({ ref_data, isActive = true }: RefCardProps) {
   const plateforme = mediaTypeLabels[ref_data.media_type]
 
   return (
-    <div className='relative flex h-full w-full items-center justify-center overflow-hidden bg-[var(--bg2)] py-6 pl-4 pr-[76px] sm:pl-6 sm:pr-24'>
+    <div className='relative flex h-full w-full items-center justify-center overflow-hidden bg-bg2 py-6 pl-4 pr-[76px] sm:pl-6 sm:pr-24'>
       {/*
         Encadré, comme tous les blocs du design system : sans bordure, la
         colonne flottait au milieu d'un aplat et ne se lisait pas comme une
         carte. C'est le même traitement que le panneau d'infos de la carte
         vidéo à partir de `sm`.
       */}
-      <div className='flex w-full max-w-md flex-col gap-3 rounded-2xl border-2 border-black bg-[var(--bg)] p-4 sm:max-w-lg sm:gap-4 sm:p-6'>
+      <div className='flex w-full max-w-md flex-col gap-3 rounded-2xl border-2 border-fg bg-bg p-4 sm:max-w-lg sm:gap-4 sm:p-6'>
         {plateforme && (
           <span
             className={cn(
@@ -279,9 +263,9 @@ function CarteStatique({ ref_data, isActive = true }: RefCardProps) {
         )}
 
         <Link href={`/ref/${ref_data.slug}`}>
-          <h1 className='line-clamp-3 font-rader text-2xl uppercase leading-[0.95] text-[var(--fg)] sm:text-3xl xl:text-4xl'>
+          <h2 className='line-clamp-3 text-2xl leading-[0.95] text-fg sm:text-3xl xl:text-4xl'>
             {ref_data.titre}
-          </h1>
+          </h2>
         </Link>
 
         {/*
@@ -313,8 +297,8 @@ function CarteStatique({ ref_data, isActive = true }: RefCardProps) {
               importance={ref_data.importance_score}
               variant='mini'
             />
-            <span className='font-supplymono text-[11px] text-[var(--fg)]/70'>plus</span>
-            <ChevronDown className='h-3.5 w-3.5 text-[var(--fg)]/70' />
+            <span className='font-supplymono text-[11px] text-fg/70'>plus</span>
+            <ChevronDown className='h-3.5 w-3.5 text-fg/70' />
           </button>
         )}
 
@@ -404,7 +388,7 @@ function CarteVideo({ ref_data, isActive = true, muted = true, onToggleMuted }: 
   }
 
   return (
-    <div className='relative flex justify-center items-center w-full h-full overflow-hidden bg-[var(--bg2)]'>
+    <div className='relative flex justify-center items-center w-full h-full overflow-hidden bg-bg2'>
       {/*
         Plus de calque `backdrop-blur-xl` plein cadre ici : il floutait un fond
         uni — même rendu, mais une couche de compositing plein écran par slide,
@@ -482,11 +466,11 @@ function CarteVideo({ ref_data, isActive = true, muted = true, onToggleMuted }: 
         rendu, pas estimé.
       */}
       <div className='absolute bottom-6 left-4 right-[76px] z-10 flex flex-col gap-3 sm:bottom-auto sm:left-6 sm:right-auto sm:top-6 sm:w-[260px] sm:gap-4 xl:left-12 xl:w-[300px]'>
-        <div className='flex flex-col gap-3 sm:gap-4 sm:rounded-lg sm:border-2 sm:border-black sm:bg-[var(--bg2)] sm:p-4'>
+        <div className='flex flex-col gap-3 sm:gap-4 sm:rounded-lg sm:border-2 sm:border-fg sm:bg-bg2 sm:p-4'>
           <Link href={`/ref/${ref_data.slug}`}>
-            <h1 className='line-clamp-2 font-rader text-2xl uppercase leading-[0.95] text-white drop-shadow-[0_2px_6px_rgba(20,20,20,0.75)] sm:line-clamp-none sm:text-3xl sm:text-[var(--fg)] sm:drop-shadow-none xl:text-4xl'>
+            <h2 className='line-clamp-2 text-2xl leading-[0.95] text-white drop-shadow-[0_2px_6px_rgba(20,20,20,0.75)] sm:line-clamp-none sm:text-3xl sm:text-fg sm:drop-shadow-none xl:text-4xl'>
               {ref_data.titre}
-            </h1>
+            </h2>
           </Link>
 
           {/* État replié : une seule ligne, et l'invite pour déployer. */}
@@ -595,7 +579,7 @@ export function RefCardPreview({ formData, tags }: RefCardPreviewProps) {
   const mediaLabel = formData.media_type ? mediaTypeLabels[formData.media_type] : null
 
   return (
-    <div className='w-full max-w-md rounded-2xl border border-border bg-card overflow-hidden shadow-lg'>
+    <div className='w-full max-w-md rounded-2xl border-2 border-fg bg-card overflow-hidden'>
       {/* Embed */}
       {formData.media_url && formData.media_type && (
         <div className='bg-black'>
@@ -616,7 +600,7 @@ export function RefCardPreview({ formData, tags }: RefCardPreviewProps) {
         )}
 
         {/* Titre */}
-        <h2 className='text-lg font-bold leading-snug text-foreground'>
+        <h2 className='text-2xl'>
           {formData.titre || <span className='text-muted-foreground italic'>Titre de la ref…</span>}
         </h2>
 
@@ -633,21 +617,9 @@ export function RefCardPreview({ formData, tags }: RefCardPreviewProps) {
 
         {/* Tags */}
         <div className='flex flex-wrap gap-1.5'>
-          {tagTypeRef && (
-            <Badge variant='secondary'>
-              {tagTypeRef.emoji} {tagTypeRef.label}
-            </Badge>
-          )}
-          {tagOrigine && (
-            <Badge variant='secondary'>
-              {tagOrigine.emoji} {tagOrigine.label}
-            </Badge>
-          )}
-          {tagVibe && (
-            <Badge variant='secondary'>
-              {tagVibe.emoji} {tagVibe.label}
-            </Badge>
-          )}
+          {tagTypeRef && <RefTag tag={tagTypeRef} />}
+          {tagOrigine && <RefTag tag={tagOrigine} />}
+          {tagVibe && <RefTag tag={tagVibe} />}
         </div>
       </div>
     </div>

@@ -13,7 +13,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
         <DialogTitle className='flex justify-center text-center'>
           <Image
             src='/logo.svg'
-            alt='Ref de Zinzin'
+            alt='Connexion à Ref de Zinzin'
             width={69}
             height={69}
             className='rounded-xl'
@@ -21,7 +21,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
           />
         </DialogTitle>
         <DialogDescription className='text-center'>
-          Connexion avec Google ou mot de passe OTP
+          Connecte-toi avec Google, ou reçois un code par e-mail.
         </DialogDescription>
       </DialogHeader>
       <LoginFormContent />

@@ -369,7 +369,7 @@ const SOURCES: SourceConfig[] = [
       "Le v\u00eatement qui d\u00e9finissait une \u00e9poque, la collab qui a tout vendu en 2 minutes, le look qu'on reconna\u00eet au premier coup d'\u0153il.",
     glowColor: '#b6a6fe',
     visual: (
-      <div className='w-10 h-10 text-[var(--accent4)]'>
+      <div className='w-10 h-10 text-accent4'>
         <HangerIcon />
       </div>
     ),
@@ -399,6 +399,7 @@ export function MediaSourcePicker({ onSelect, selected }: MediaSourcePickerProps
             <button
               key={source.type}
               type='button'
+              aria-pressed={isSelected}
               data-selected={isSelected ? '' : undefined}
               onClick={() => {
                 setHovered(null)
@@ -422,7 +423,7 @@ export function MediaSourcePicker({ onSelect, selected }: MediaSourcePickerProps
                     ? '2px solid transparent'
                     : isHovered
                       ? `2px solid ${source.glowColor}80`
-                      : '2px solid rgba(20,20,20,0.08)',
+                      : '2px solid color-mix(in srgb, var(--fg) 25%, transparent)',
                   boxShadow:
                     !isSelected && isHovered ? `0 0 16px 2px ${source.glowColor}25` : undefined,
                 } as React.CSSProperties
@@ -437,24 +438,18 @@ export function MediaSourcePicker({ onSelect, selected }: MediaSourcePickerProps
               <div className='flex flex-col gap-1'>
                 <span
                   className={cn(
-                    'font-pprader uppercase font-bold leading-none text-[var(--fg)]',
+                    'font-rader uppercase font-bold italic leading-none text-fg',
                     isWide ? 'text-base' : 'text-sm',
                   )}
                 >
                   {source.label}
                 </span>
                 {isWide && source.description ? (
-                  <span
-                    className='font-supplymono text-[10px] leading-[1.4]'
-                    style={{ color: 'rgba(20,20,20,0.5)' }}
-                  >
+                  <span className='font-supplymono text-[10px] leading-[1.4] text-fg/70'>
                     {source.description}
                   </span>
                 ) : (
-                  <span
-                    className='font-supplymono text-[10px] leading-tight'
-                    style={{ color: 'rgba(20,20,20,0.5)' }}
-                  >
+                  <span className='font-supplymono text-[10px] leading-tight text-fg/70'>
                     {source.hint}
                   </span>
                 )}

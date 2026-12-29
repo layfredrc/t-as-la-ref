@@ -24,7 +24,7 @@ import { myLikesKey } from '@/queryOptions/getLikes'
 
 const FormSchema = z.object({
   pin: z.string().min(6, {
-    message: 'Votre code OTP à 6 chiffres.',
+    message: 'Il manque des chiffres : le code en compte 6.',
   }),
 })
 
@@ -46,7 +46,7 @@ export function InputOTPForm({ email, next }: InputOTPFormProps) {
 
   const onSubmit = async (data: z.infer<typeof FormSchema>) => {
     if (!email) {
-      toast.error('Email non saisi, veuillez réessayer.')
+      toast.error('Il manque ton e-mail. Recommence depuis le début.')
       router.push('/login')
       return
     }
@@ -59,9 +59,9 @@ export function InputOTPForm({ email, next }: InputOTPFormProps) {
     })
 
     if (error) {
-      toast.error(error.message || 'Invalid OTP.')
+      toast.error('Code faux ou expiré. Vérifie-le ou demandes-en un nouveau.')
     } else {
-      toast.success('Vous êtes connecté !')
+      toast.success('T’es connecté !')
       // Navigation client, pas de rechargement : le profil (null) et les likes
       // de la session anonyme sont encore en cache pour 5 min sans ça.
       await Promise.all([
@@ -83,7 +83,7 @@ export function InputOTPForm({ email, next }: InputOTPFormProps) {
           name='pin'
           render={({ field }) => (
             <FormItem>
-              <FormLabel>One-Time Password</FormLabel>
+              <FormLabel>Code reçu par e-mail</FormLabel>
               <FormControl>
                 <InputOTP maxLength={6} containerClassName='justify-center' {...field}>
                   <InputOTPGroup>
@@ -96,9 +96,7 @@ export function InputOTPForm({ email, next }: InputOTPFormProps) {
                   </InputOTPGroup>
                 </InputOTP>
               </FormControl>
-              <FormDescription>
-                Entrez le code à usage unique envoyé sur votre boite de réception
-              </FormDescription>
+              <FormDescription>Entre les 6 chiffres envoyés à {email}.</FormDescription>
               <FormMessage />
             </FormItem>
           )}

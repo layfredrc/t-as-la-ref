@@ -68,7 +68,7 @@ export function StepPreview({ formData, onBack }: StepPreviewProps) {
   return (
     <div className='flex flex-col gap-6'>
       <div className='space-y-1'>
-        <h2 className='text-2xl font-bold'>Aperçu de ta ref</h2>
+        <h2 className='text-2xl'>Aperçu de ta ref</h2>
         <p className='text-muted-foreground text-sm'>
           C&apos;est exactement comme ça qu&apos;elle apparaîtra dans le feed.
         </p>
@@ -80,7 +80,11 @@ export function StepPreview({ formData, onBack }: StepPreviewProps) {
         </div>
       )}
 
-      {error && <p className='text-sm text-destructive text-center'>{error}</p>}
+      {error && (
+        <p role='alert' className='text-sm text-destructive text-center'>
+          {error}
+        </p>
+      )}
 
       <div className='flex gap-3'>
         <Button variant='ghost' onClick={onBack} disabled={loading} className='flex-1'>

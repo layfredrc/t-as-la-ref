@@ -93,7 +93,7 @@ export function Feed() {
   if (isLoading) {
     return (
       <div className='h-dvh flex items-center justify-center bg-bg'>
-        <p className='font-supplymono text-fg/60 animate-pulse'>Chargement des refs…</p>
+        <p className='font-supplymono text-fg/70 animate-pulse'>Chargement des refs…</p>
       </div>
     )
   }
@@ -101,7 +101,9 @@ export function Feed() {
   if (error) {
     return (
       <div className='h-dvh flex items-center justify-center bg-bg'>
-        <p className='font-supplymono text-accent1'>Erreur de chargement. Réessaie.</p>
+        <p role='alert' className='font-supplymono text-destructive'>
+          Erreur de chargement. Réessaie.
+        </p>
       </div>
     )
   }
@@ -109,14 +111,15 @@ export function Feed() {
   if (refs.length === 0) {
     return (
       <div className='h-dvh flex flex-col items-center justify-center gap-4 bg-bg'>
-        <p className='font-rader text-5xl uppercase'>Rien ici…</p>
-        <p className='font-supplymono text-fg/60'>Sois le premier à ajouter une ref !</p>
+        <p className='font-rader text-5xl font-bold uppercase italic'>Rien ici…</p>
+        <p className='font-supplymono text-fg/70'>Sois le premier à ajouter une ref !</p>
       </div>
     )
   }
 
   return (
     <>
+      <h1 className='sr-only'>Explorer les refs</h1>
       <OnboardingGuard />
 
       {/*
@@ -209,7 +212,7 @@ export function Feed() {
                   onToggleMuted={toggleMuted}
                 />
               ) : (
-                <div aria-hidden className='h-full w-full bg-[var(--bg2)]' />
+                <div aria-hidden className='h-full w-full bg-bg2' />
               )}
             </SwiperSlide>
           ))}

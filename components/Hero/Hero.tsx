@@ -55,8 +55,9 @@ export default function Hero() {
    * passe en arrière-plan ou que le diaporama est en pause, et nettoyé au
    * démontage.
    *
-   * Les images suivantes sont préchargées dès que la section approche, pour
-   * que la première boucle ne clignote pas au rythme du réseau.
+   * Les images se chargent trois par trois en avance, pas toutes d'un coup :
+   * 1,2 Mo partaient sinon en même temps que le premier affichage. Sur réseau
+   * lent, la photo en place attend la suivante au lieu de clignoter.
    */
   useEffect(() => {
     const holder = holderRef.current
@@ -66,11 +67,25 @@ export default function Hero() {
     if (index < 0) index = 0
     let timer: number | null = null
     let visible = false
-    let preloaded = false
+    const loaded = new Map<number, HTMLImageElement>()
 
+    const load = (i: number) => {
+      const n = i % HERO_IMAGES.length
+      let img = loaded.get(n)
+      if (!img) {
+        img = new Image()
+        img.decoding = 'async'
+        img.src = HERO_IMAGES[n]
+        loaded.set(n, img)
+      }
+      return img
+    }
+    const loadAhead = () => [1, 2, 3].forEach((step) => load(index + step))
     const tick = () => {
+      if (!load(index + 1).complete) return
       index = (index + 1) % HERO_IMAGES.length
       if (imgRef.current) imgRef.current.src = HERO_IMAGES[index]
+      loadAhead()
     }
     const start = () => {
       if (timer !== null || !visible || document.hidden) return
@@ -81,21 +96,11 @@ export default function Hero() {
       window.clearInterval(timer)
       timer = null
     }
-    const preload = () => {
-      if (preloaded) return
-      preloaded = true
-      HERO_IMAGES.slice(1).forEach((src) => {
-        const img = new Image()
-        img.decoding = 'async'
-        img.src = src
-      })
-    }
-
     const observer = new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting
         if (visible) {
-          preload()
+          loadAhead()
           start()
         } else {
           stop()

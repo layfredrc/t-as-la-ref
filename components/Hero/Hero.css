@@ -12,9 +12,11 @@
 }
 
 /* Un seul h1, sur deux lignes décalées. La taille passe devant `.page h1`
-   (clamp à 5rem) par la spécificité, sans !important. */
+   (clamp à 5rem) par la spécificité, sans !important.
+   Le second terme ne joue que sur les écrans bas (portable 13 pouces) : à 18vw
+   pleins, titre et accroche n'y tiennent plus au-dessus du pied de page. */
 .hero .hero-title {
-  font-size: 18vw;
+  font-size: min(18vw, max(4rem, 44svh - 6.75rem));
   line-height: 0.9;
   margin: 0;
 }
@@ -213,6 +215,21 @@
 @media (max-width: 1000px) {
   .hero {
     padding: 1.25em;
+    /* La place de l'accroche, sortie du flux : le titre ne bouge pas. */
+    padding-bottom: 6.25rem;
+  }
+
+  /* Au repos, la photo occupe la zone sous le titre et couvrait l'accroche.
+     Elle se cale au-dessus du pied de page : titre, photo, accroche. */
+  .hero .hero-intro {
+    position: absolute;
+    inset-inline: 1.25em;
+    bottom: calc(max(1.25em, env(safe-area-inset-bottom)) + 2.5rem);
+    margin-top: 0;
+  }
+
+  .hero .hero-lead {
+    margin-inline: auto;
   }
 
   /* Les deux lignes restent décalées, mais moins : à 18vw, un décalage de
@@ -256,5 +273,14 @@
   .hero-img-toggle {
     right: calc(1.25em + 0.75rem);
     bottom: calc(1.25em + 0.75rem);
+  }
+}
+
+/* Téléphone en paysage : pas de place sous la photo, l'accroche passe à droite. */
+@media (max-width: 1000px) and (max-height: 480px) and (orientation: landscape) {
+  .hero .hero-intro {
+    inset-inline-start: auto;
+    max-width: 24ch;
+    text-align: end;
   }
 }

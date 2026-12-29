@@ -59,11 +59,11 @@ function BarometerShell({
 
   return (
     <div className='flex flex-col gap-2'>
-      <label htmlFor={id} className='font-supplymono text-sm text-[var(--fg)]'>
+      <label htmlFor={id} className='font-supplymono text-sm text-fg'>
         {label}
       </label>
 
-      <div className='flex items-center gap-4 rounded-lg border-2 border-black bg-[var(--bg)] p-4'>
+      <div className='flex items-center gap-4 rounded-lg border-2 border-fg bg-bg p-4'>
         <div ref={readoutRef} className='flex w-24 shrink-0 justify-center'>
           {readout}
         </div>
@@ -82,7 +82,7 @@ function BarometerShell({
           />
           <div
             aria-hidden
-            className='flex justify-between px-1 font-supplymono text-[10px] text-[var(--fg)]/70'
+            className='flex justify-between px-1 font-supplymono text-[10px] text-fg/70'
           >
             {[1, 2, 3, 4, 5].map((step) => (
               <span key={step}>{step}</span>
@@ -91,7 +91,7 @@ function BarometerShell({
         </div>
       </div>
 
-      <p className='font-supplymono text-xs text-[var(--fg)]/70'>{hint}</p>
+      <p className='font-supplymono text-xs text-fg/70'>{hint}</p>
     </div>
   )
 }
@@ -113,7 +113,7 @@ export function DroleBarometer({ value, onChange }: BarometerProps) {
           <span key={value} className='text-4xl' role='img' aria-label={step.label}>
             {step.emoji}
           </span>
-          <span className='font-supplymono text-[10px] text-[var(--fg)]/70'>{step.label}</span>
+          <span className='font-supplymono text-[10px] text-fg/70'>{step.label}</span>
         </div>
       }
     />
@@ -134,7 +134,7 @@ export function ImportanceBarometer({ value, onChange }: BarometerProps) {
         <span
           key={value}
           className={cn(
-            'rounded-full border-2 border-black px-2.5 py-1 text-center font-supplymono text-[11px]',
+            'rounded-full border-2 border-fg px-2.5 py-1 text-center font-supplymono text-[11px]',
             step.className,
           )}
         >
@@ -161,7 +161,7 @@ function Track({ value, fill, size }: { value: BarometerScore; fill: string; siz
           className={cn(
             'rounded-[2px] border border-black/80 transition-colors',
             size === 'full' ? 'h-2.5 w-5' : 'h-2 w-3.5',
-            step <= value ? fill : 'bg-[var(--bg)]',
+            step <= value ? fill : 'bg-bg',
           )}
         />
       ))}
@@ -195,9 +195,7 @@ function Gauge({
       role='img'
       aria-label={`${label} ${value} sur 5 — ${stepLabel}`}
     >
-      {size === 'full' && (
-        <span className='font-supplymono text-xs text-[var(--fg)]/70'>{label}</span>
-      )}
+      {size === 'full' && <span className='font-supplymono text-xs text-fg/70'>{label}</span>}
 
       <div className='flex items-center gap-2'>
         <span aria-hidden className={size === 'full' ? 'text-2xl' : 'text-lg'}>
@@ -206,9 +204,9 @@ function Gauge({
         <Track value={value} fill={fill} size={size} />
         <span
           className={cn(
-            'rounded-full border-2 border-black px-2 py-0.5 font-supplymono leading-none',
+            'rounded-full border-2 border-fg px-2 py-0.5 font-supplymono leading-none',
             size === 'full' ? 'text-[11px]' : 'text-[10px]',
-            badgeClassName ?? 'bg-[var(--bg)] text-[var(--fg)]',
+            badgeClassName ?? 'bg-bg text-fg',
           )}
         >
           {stepLabel}
@@ -246,7 +244,7 @@ export function BarometerReadout({
     return (
       <span
         className={cn(
-          'flex w-fit items-center gap-1.5 rounded-full border-2 border-black bg-[var(--bg)] px-2.5 py-1 font-supplymono text-[11px] text-[var(--fg)]',
+          'flex w-fit items-center gap-1.5 rounded-full border-2 border-fg bg-bg px-2.5 py-1 font-supplymono text-[11px] text-fg',
           className,
         )}
         role='img'
@@ -254,7 +252,7 @@ export function BarometerReadout({
       >
         <span aria-hidden>{droleStep.emoji}</span>
         <span className='tabular-nums'>{droleValue}/5</span>
-        <span aria-hidden className='text-[var(--fg)]/30'>
+        <span aria-hidden className='text-fg/30'>
           ·
         </span>
         <span aria-hidden>🏛️</span>
@@ -266,12 +264,12 @@ export function BarometerReadout({
   return (
     <div
       className={cn(
-        'flex flex-col rounded-lg border-2 border-black bg-[var(--bg)] p-3',
+        'flex flex-col rounded-lg border-2 border-fg bg-bg p-3',
         variant === 'full' ? 'gap-4 p-4' : 'gap-2.5',
         className,
       )}
     >
-      <span className='font-supplymono text-[10px] uppercase tracking-wider text-[var(--fg)]/60'>
+      <span className='font-supplymono text-[10px] uppercase tracking-wider text-fg/60'>
         Le baromètre
         {typeof votesCount === 'number' && (
           <span className='normal-case tracking-normal'>
@@ -286,7 +284,7 @@ export function BarometerReadout({
         emoji={droleStep.emoji}
         stepLabel={droleStep.label}
         value={droleValue}
-        fill='bg-[var(--accent1)]'
+        fill='bg-accent1'
         size={variant}
       />
 
@@ -295,7 +293,7 @@ export function BarometerReadout({
         emoji='🏛️'
         stepLabel={importanceStep.label}
         value={importanceValue}
-        fill='bg-[var(--neon)]'
+        fill='bg-neon'
         size={variant}
         badgeClassName={importanceStep.className}
       />

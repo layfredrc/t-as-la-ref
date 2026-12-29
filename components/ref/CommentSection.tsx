@@ -34,20 +34,20 @@ export function CommentSection({ refId, commentsCount }: CommentSectionProps) {
     <section id='comments' className='flex flex-col gap-6 scroll-mt-8'>
       <div className='flex items-center gap-2'>
         <MessageCircle className='h-5 w-5 text-neon' />
-        <h2 className='font-rader text-2xl uppercase leading-[0.95] text-[var(--fg)]'>Le débat</h2>
-        <span className='font-supplymono text-sm tabular-nums text-neon'>({total})</span>
+        <h2 className='font-rader text-2xl uppercase leading-[0.95] text-fg'>Le débat</h2>
+        <span className='font-supplymono text-sm tabular-nums text-fg/70'>({total})</span>
       </div>
 
       {profile ? (
         <CommentComposer refId={refId} placeholder='Explique la ref, ajoute ton grain de sel…' />
       ) : (
-        <div className='border-2 border-black rounded-lg bg-[var(--accent2)] p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
-          <p className='font-supplymono text-sm text-[var(--fg)]'>
+        <div className='border-2 border-fg rounded-lg bg-accent2 p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between'>
+          <p className='font-supplymono text-sm text-fg'>
             T&apos;as un truc à dire sur cette ref ?
           </p>
-          <Button asChild size='sm' className='rounded-lg w-full sm:w-auto'>
-            <Link href='/login'>Se connecter</Link>
-          </Button>
+          <Link href='/login' className='cta-btn cta-btn--primary'>
+            Connexion
+          </Link>
         </div>
       )}
 
@@ -66,15 +66,17 @@ export function CommentSection({ refId, commentsCount }: CommentSectionProps) {
       )}
 
       {error && (
-        <p className='font-supplymono text-sm text-[var(--accent1)]'>
+        <p role='alert' className='font-supplymono text-sm text-destructive'>
           Impossible de charger le débat. Recharge la page.
         </p>
       )}
 
       {threads && threads.length === 0 && (
         <div className='border-2 border-dashed border-black/30 rounded-lg p-6 text-center'>
-          <p className='font-rader uppercase text-xl text-[var(--fg)]'>Personne n&apos;a capté</p>
-          <p className='font-supplymono text-sm text-[var(--fg)]/70 mt-1'>
+          <p className='font-rader text-xl font-bold uppercase italic text-fg'>
+            Personne n&apos;a capté
+          </p>
+          <p className='font-supplymono text-sm text-fg/70 mt-1'>
             Sois le premier à expliquer cette ref.
           </p>
         </div>
@@ -92,7 +94,7 @@ export function CommentSection({ refId, commentsCount }: CommentSectionProps) {
               />
 
               {thread.replies.length > 0 && (
-                <ul className='ml-2 flex flex-col gap-3 border-l-2 border-neon-soft pl-3 sm:ml-4 sm:pl-6'>
+                <ul className='ml-2 flex flex-col gap-3 border-l-2 border-neon/40 pl-3 sm:ml-4 sm:pl-6'>
                   {thread.replies.map((reply) => (
                     <li key={reply.id}>
                       <CommentRow comment={reply} refId={refId} canReply={false} />
@@ -141,7 +143,7 @@ function CommentRow({ comment, refId, canReply, onReply }: CommentRowProps) {
 
   return (
     <div className='flex gap-3 group'>
-      <Avatar className='w-9 h-9 border-2 border-black shrink-0'>
+      <Avatar className='w-9 h-9 border-2 border-fg shrink-0'>
         {comment.author?.profile_picture && (
           <AvatarImage src={comment.author.profile_picture} alt={username} />
         )}
@@ -152,21 +154,19 @@ function CommentRow({ comment, refId, canReply, onReply }: CommentRowProps) {
 
       <div className='flex-1 min-w-0 flex flex-col gap-1'>
         <div className='flex items-center gap-2 flex-wrap'>
-          <span className='font-supplymono text-sm text-[var(--fg)]'>@{username}</span>
-          <span className='font-supplymono text-xs text-[var(--fg)]/70'>
+          <span className='font-supplymono text-sm text-fg'>@{username}</span>
+          <span className='font-supplymono text-xs text-fg/70'>
             {formatRelativeDate(comment.created_at)}
           </span>
         </div>
 
-        <p className='text-sm text-[var(--fg)]/85 whitespace-pre-wrap break-words'>
-          {comment.content}
-        </p>
+        <p className='text-sm text-fg/85 whitespace-pre-wrap break-words'>{comment.content}</p>
 
         <div className='flex items-center gap-3'>
           {canReply && onReply && (
             <button
               onClick={onReply}
-              className='flex items-center gap-1 font-supplymono text-xs text-[var(--fg)]/70 hover:text-[var(--fg)] transition-colors'
+              className='flex items-center gap-1 font-supplymono text-xs text-fg/70 hover:text-fg transition-colors'
             >
               <CornerDownRight className='w-3 h-3' />
               Répondre
@@ -176,7 +176,7 @@ function CommentRow({ comment, refId, canReply, onReply }: CommentRowProps) {
             <button
               onClick={handleDelete}
               disabled={deleteComment.isPending}
-              className='flex items-center gap-1 font-supplymono text-xs text-[var(--fg)]/70 hover:text-[var(--accent1)] transition-colors disabled:opacity-50'
+              className='flex items-center gap-1 font-supplymono text-xs text-fg/70 hover:text-destructive transition-colors disabled:opacity-50'
             >
               <Trash2 className='w-3 h-3' />
               {deleteComment.isPending ? 'Suppression…' : 'Supprimer'}
@@ -242,14 +242,14 @@ function CommentComposer({
             handleSubmit()
           }
         }}
-        className='focus-neon resize-none rounded-lg border-2 border-black bg-[var(--bg2)] focus-visible:ring-0'
+        className='focus-neon resize-none rounded-lg border-2 border-fg bg-bg2 focus-visible:ring-0'
       />
 
       <div className='flex items-center justify-between gap-3'>
         <span
           className={cn(
             'font-supplymono text-xs tabular-nums',
-            trimmed.length > MAX_LENGTH * 0.9 ? 'text-[var(--accent1)]' : 'text-[var(--fg)]/70',
+            trimmed.length > MAX_LENGTH * 0.9 ? 'text-destructive' : 'text-fg/70',
           )}
         >
           {trimmed.length}/{MAX_LENGTH}

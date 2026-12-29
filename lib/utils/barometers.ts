@@ -32,9 +32,9 @@ type ImportanceStep = {
 }
 
 export const importanceScale: Record<BarometerScore, ImportanceStep> = {
-  1: { label: 'Anecdotique', className: 'bg-[var(--bg2)] text-[var(--fg)]/70' },
-  2: { label: 'Sympa', className: 'bg-[var(--neon-ocean)] text-white' },
-  3: { label: 'Notable', className: 'bg-[var(--neon)] text-white' },
-  4: { label: 'Culte', className: 'bg-[var(--accent2)] text-[var(--fg)]' },
-  5: { label: 'Légendaire', className: 'badge-legendaire text-white' },
+  1: { label: 'Anecdotique', className: 'bg-bg2 text-fg/70' },
+  2: { label: 'Sympa', className: 'bg-neon-ocean text-fg' },
+  3: { label: 'Notable', className: 'bg-neon text-white' },
+  4: { label: 'Culte', className: 'bg-accent2 text-fg' },
+  5: { label: 'Légendaire', className: 'badge-legendaire text-fg' },
 }
