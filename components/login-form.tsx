@@ -12,7 +12,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<'div'>) 
       <DialogHeader className='text-center'>
         <DialogTitle className='flex justify-center text-center'>
           <Image
-            src='/logo.png'
+            src='/logo.svg'
             alt='Ref de Zinzin'
             width={69}
             height={69}

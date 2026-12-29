@@ -46,6 +46,40 @@
   vertical-align: -0.2em;
 }
 
+/* Le logo s'écrit à la main au chargement : le R, la grande boucle jusqu'au
+   « f », puis sa barre. Hors animation, le logo est complet.
+   Un seul élan sur les deux premiers traits : le R accélère (ease-in-sine), la
+   boucle décélère (ease-out-sine). Leurs durées sont dans le rapport de leurs
+   longueurs (≈ 1 pour 4,1) : la vitesse est la même au raccord, le geste ne
+   marque pas d'arrêt. Changer l'une oblige à changer l'autre. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .hero-header-logo path {
+    animation: hero-logo-trace 450ms cubic-bezier(0.12, 0, 0.39, 0) backwards;
+  }
+  .hero .hero-header-logo path:nth-child(2) {
+    animation-duration: 1850ms;
+    animation-delay: 450ms;
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
+  }
+  .hero .hero-header-logo path:nth-child(3) {
+    animation-duration: 450ms;
+    animation-delay: 2050ms;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+}
+
+/* 1.02 et non 1 : à 1 pile, le bout rond laisse un point au départ du trait. */
+@keyframes hero-logo-trace {
+  from {
+    stroke-dasharray: 1 1.2;
+    stroke-dashoffset: 1.02;
+  }
+  to {
+    stroke-dasharray: 1 1.2;
+    stroke-dashoffset: 0;
+  }
+}
+
 /* « de » en sticker, collé en haut de « zinzin » : même langage que le logo
    @Ref (contour noir, ombre décalée vers le bas à gauche). À pleine taille,
    « de zinzin!! » déborderait de l'écran en desktop. Tout est en em pour

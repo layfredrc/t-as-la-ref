@@ -214,7 +214,7 @@ function BarreActions({ ref_data, solide, boutonSon }: BarreActionsProps) {
         <div className='flex flex-col items-center gap-1'>
           <div className={rond}>
             <Image
-              src={solide ? '/logo.png' : '/logo-white.png'}
+              src={solide ? '/logo.svg' : '/logo-white.svg'}
               alt=''
               width={36}
               height={36}

@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: Props) {
           '
           >
             <Image
-              src='/logo.png'
+              src='/logo.svg'
               alt='Ref de Zinzin'
               width={69}
               height={69}

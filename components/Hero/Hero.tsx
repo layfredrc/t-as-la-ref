@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import NextImage from 'next/image'
 import './Hero.css'
 import {
   GithubLogoIcon,
@@ -28,6 +27,17 @@ const HERO_IMAGES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 
 )
 
 const SLIDE_MS = 500
+
+/**
+ * Tracés de public/logo.svg, dans l'ordre d'écriture : R, boucle jusqu'au « f »,
+ * barre du « f ». En ligne et non via <img> : le CSS de la page n'atteint pas
+ * l'intérieur d'une image, et Hero.css anime chaque trait.
+ */
+const LOGO_TRACES = [
+  'M144.8 287.2C144.7 273.1 146.5 199.2 145.7 171.3C145.6 167.3 163.5 160.8 173.9 159.7C196.3 157.3 221.5 166.0 222.5 189.3C223.4 212.4 191.0 227.6 181.7 226.8C174.9 226.2 156.2 228.0 150.0 226.8',
+  'M187.0 226.3C188.7 226.8 192.1 245.5 211.4 254.5C250.2 272.6 287.6 231.9 284.7 188.4C281.6 141.6 243.2 103.1 187.4 104.1C115.7 105.4 79.3 171.8 79.2 236.0C79.2 307.3 116.8 353.9 175.2 360.0C203.2 362.9 241.1 351.6 265.6 328.0C267.7 326.0 310.6 308.5 303.2 274.6C302.7 272.3 300.5 269.0 296.8 269.5C273.7 272.6 263.3 299.4 262.0 330.1C261.0 355.1 280.8 364.9 294.7 361.1C346.1 347.1 345.5 260.2 346.6 229.9C347.1 216.8 352.0 139.1 392.0 137.0C398.0 136.7 402.4 138.2 406.5 140.4',
+  'M322.2 214.6C333.7 211.0 347.2 210.9 359.8 208.0C371.5 205.2 385.6 202.4 390.1 199.4',
+]
 
 export default function Hero() {
   const imgRef = useRef<HTMLImageElement | null>(null)
@@ -145,14 +155,20 @@ export default function Hero() {
       <section className='hero'>
         <h1 className='hero-title' aria-label='Ref de Zinzin'>
           <span className='hero-header hero-header-1'>
-            <NextImage
-              src='/logo.png'
-              alt=''
-              width={484}
-              height={484}
-              priority
+            <svg
               className='hero-header-logo'
-            />
+              viewBox='0 0 484 484'
+              fill='none'
+              stroke='currentColor'
+              strokeWidth={21.3}
+              strokeLinecap='round'
+              strokeLinejoin='round'
+              aria-hidden
+            >
+              {LOGO_TRACES.map((d) => (
+                <path key={d} d={d} pathLength={1} />
+              ))}
+            </svg>
           </span>
           <span className='hero-header hero-header-2'>
             <span className='hero-header-de'>de</span>zinzin!!

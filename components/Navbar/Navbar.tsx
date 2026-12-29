@@ -17,7 +17,7 @@ export default function Navbar() {
           <div className='flex items-center justify-center w-[100px] h-[64px] sm:w-[128px] sm:h-[68px] bg-white border-4 border-black rounded-[13px] shadow-[-5px_5px_0_#000] sm:shadow-[-8px_8px_0_#000]'>
             <Link href='/'>
               <Image
-                src='/logo.png'
+                src='/logo.svg'
                 alt='Ref de Zinzin'
                 width={69}
                 height={69}
