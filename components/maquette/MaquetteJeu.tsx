@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- miniatures YouTube de 120 px, agrandies exprès */
 
 import { useEffect, useState, type ReactNode } from 'react'
+import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { REFS_MAQUETTE as REFS, miniature, type RefMaquette } from '@/lib/maquette/refs'
 import { jouerBruit } from '@/lib/maquette/sons'
@@ -172,7 +173,7 @@ export function MaquetteJeu() {
               Appuie sur Start
             </BoutonJeu>
             <p className='text-sm text-white/80'>
-              Maquette Ref de Zinzin, avec le son. Pseudos, explications, votes et aura sont
+              Prototype Ref de Zinzin, avec le son. Pseudos, explications, votes et aura sont
               inventés.
             </p>
           </div>
@@ -429,6 +430,22 @@ function CarteMemoire({ statuts, aura, expliquees, onRejouer }: CarteMemoireProp
   const rang =
     connues >= 4 ? 'Zinzin certifié' : connues >= 2 ? 'Zinzin à mi-temps' : 'Touriste de l’internet'
 
+  const defier = async () => {
+    const texte = `${connues} ${connues > 1 ? 'refs' : 'ref'} sur ${REFS.length}, je suis « ${rang} ». Et toi, t’as la ref ?`
+    const url = `${window.location.origin}/jeu`
+    try {
+      if (navigator.share) await navigator.share({ text: texte, url })
+      else {
+        await navigator.clipboard.writeText(`${texte} ${url}`)
+        toast.success('Lien copié, envoie-le à un pote')
+      }
+    } catch (erreur) {
+      // Fermer la feuille de partage n'est pas une erreur.
+      if (erreur instanceof DOMException && erreur.name === 'AbortError') return
+      toast.error('Le partage a raté. Copie l’adresse de la page.')
+    }
+  }
+
   return (
     <section className='no-scrollbar absolute inset-0 flex flex-col gap-4 overflow-y-auto bg-[var(--accent5)]/85 px-5 pb-6 pt-7'>
       <h2 className='font-rader text-[46px] font-bold uppercase italic leading-[0.92]'>
@@ -457,10 +474,15 @@ function CarteMemoire({ statuts, aura, expliquees, onRejouer }: CarteMemoireProp
             : 'Zéro aura, parce que t’as rien expliqué. L’aura, ça se mérite.'}
         </p>
       </div>
-      <BoutonJeu className='mt-auto shrink-0 bg-[var(--accent2)]' onClick={onRejouer}>
-        Rejouer
-      </BoutonJeu>
-      <p className='text-sm'>Pseudos, explications, votes et aura inventés pour la maquette.</p>
+      <div className='mt-auto grid shrink-0 grid-cols-2 gap-3.5'>
+        <BoutonJeu className='bg-white' onClick={onRejouer}>
+          Rejouer
+        </BoutonJeu>
+        <BoutonJeu className='bg-[var(--accent2)]' onClick={defier}>
+          Défier un pote
+        </BoutonJeu>
+      </div>
+      <p className='text-sm'>Pseudos, explications, votes et aura sont inventés.</p>
     </section>
   )
 }
