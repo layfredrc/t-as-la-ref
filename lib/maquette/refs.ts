@@ -5,7 +5,10 @@ import { extractYoutubeId, type MediaType } from '@/lib/utils/detectMediaType'
  * site ; les pseudos, explications, votes et pourcentages sont inventés.
  */
 
-export type Explication = { auteur: string; votes: number; texte: string }
+/** `oui` sur `juges` personnes ont poussé l'aiguille. */
+export type Jauge = { oui: number; juges: number }
+
+export type Explication = { auteur: string; texte: string; capte: Jauge; zinzin: Jauge }
 
 export type RefMaquette = {
   id: string
@@ -20,6 +23,10 @@ export type RefMaquette = {
   pourcent: number
   /** Remake PS2 : seule la ref la plus jouée de la semaine en gagne un. */
   remake?: { video: string; affiche: string }
+  /**
+   * La deuxième est toujours une réponse toute fraîche : elle passe dans le
+   * duel et dans les trois essais, sinon les premières arrivées gagnent à vie.
+   */
   explications: [Explication, Explication, Explication]
 }
 
@@ -35,18 +42,21 @@ export const REFS_MAQUETTE: RefMaquette[] = [
     explications: [
       {
         auteur: '@archive_tnt',
-        votes: 342,
+        capte: { oui: 31, juges: 38 },
+        zinzin: { oui: 17, juges: 41 },
         texte:
           "Laurent Baffie piège un inconnu. Le mec est super zehef, il se retourne, il reconnaît Laurent, et c'est LUI qui s'excuse.",
       },
       {
         auteur: '@rh_en_pls',
-        votes: 288,
+        capte: { oui: 2, juges: 4 },
+        zinzin: { oui: 3, juges: 4 },
         texte: "Moi, prêt à tout casser au bureau, quand je vois que c'est le patron.",
       },
       {
         auteur: '@tata_sylvie',
-        votes: 97,
+        capte: { oui: 9, juges: 27 },
+        zinzin: { oui: 14, juges: 30 },
         texte: "La preuve qu'en France, passer à la télé donne tous les droits.",
       },
     ],
@@ -62,17 +72,20 @@ export const REFS_MAQUETTE: RefMaquette[] = [
     explications: [
       {
         auteur: '@prof_de_meme',
-        votes: 204,
+        capte: { oui: 24, juges: 33 },
+        zinzin: { oui: 20, juges: 36 },
         texte: "Un cours de vocabulaire complet, mais avec un seul mot au programme : l'argent.",
       },
       {
         auteur: '@decouvert_autorise',
-        votes: 196,
+        capte: { oui: 1, juges: 3 },
+        zinzin: { oui: 2, juges: 3 },
         texte: "Moi le jour de la paye. Le lendemain, j'ai déjà oublié les trois mots.",
       },
       {
         auteur: '@papa_barbecue',
-        votes: 88,
+        capte: { oui: 12, juges: 29 },
+        zinzin: { oui: 19, juges: 28 },
         texte: "Ce que mon fils entend quand je dis « tu veux qu'on aille au distributeur ? »",
       },
     ],
@@ -88,18 +101,21 @@ export const REFS_MAQUETTE: RefMaquette[] = [
     explications: [
       {
         auteur: '@cerveau_en_pause',
-        votes: 173,
+        capte: { oui: 22, juges: 31 },
+        zinzin: { oui: 27, juges: 37 },
         texte:
           "C'est de l'IA, ça dure 8 secondes et ça veut rien dire. T'as déjà regardé quatre fois.",
       },
       {
         auteur: '@forfait_bloque',
-        votes: 169,
+        capte: { oui: 1, juges: 4 },
+        zinzin: { oui: 3, juges: 4 },
         texte: "Le cri officiel de quand t'as plus aucun problème dans la vie.",
       },
       {
         auteur: '@mamandekevin',
-        votes: 61,
+        capte: { oui: 7, juges: 26 },
+        zinzin: { oui: 21, juges: 30 },
         texte: "Mon fils me le crie depuis sa chambre. J'ai arrêté de monter voir.",
       },
     ],
@@ -116,19 +132,22 @@ export const REFS_MAQUETTE: RefMaquette[] = [
     explications: [
       {
         auteur: '@chevalier_rillettes',
-        votes: 298,
+        capte: { oui: 35, juges: 41 },
+        zinzin: { oui: 14, juges: 39 },
         texte:
           "Dans Kaamelott, Karadoc défend le gras comme d'autres défendent un royaume. C'est le seul personnage de la série qui a un vrai projet.",
       },
       {
         auteur: '@dr_saindoux',
-        votes: 251,
+        capte: { oui: 3, juges: 5 },
+        zinzin: { oui: 3, juges: 4 },
         texte:
           'Seule phrase qui a jamais réconcilié un cardiologue et un charcutier. Enfin, surtout le charcutier.',
       },
       {
         auteur: '@papa_barbecue',
-        votes: 120,
+        capte: { oui: 11, juges: 28 },
+        zinzin: { oui: 12, juges: 29 },
         texte: 'Ma réponse à chaque question posée devant un barbecue.',
       },
     ],
@@ -144,18 +163,21 @@ export const REFS_MAQUETTE: RefMaquette[] = [
     explications: [
       {
         auteur: '@jt_de_20h12',
-        votes: 219,
+        capte: { oui: 19, juges: 30 },
+        zinzin: { oui: 18, juges: 34 },
         texte: 'Ça commence comme le journal de 20 h et ça finit avec un insecte.',
       },
       {
         auteur: '@riz_blanc',
-        votes: 211,
+        capte: { oui: 2, juges: 3 },
+        zinzin: { oui: 1, juges: 3 },
         texte:
           "Se dit quand quelqu'un raconte un truc super grave et que toi, t'as décroché dès la première phrase.",
       },
       {
         auteur: '@kevindu92',
-        votes: 54,
+        capte: { oui: 8, juges: 25 },
+        zinzin: { oui: 20, juges: 27 },
         texte: 'On dit libellule. Mais plus personne ne dira jamais libellule.',
       },
     ],
@@ -171,17 +193,20 @@ export const REFS_MAQUETTE: RefMaquette[] = [
     explications: [
       {
         auteur: '@dj_vin_dhonneur',
-        votes: 187,
+        capte: { oui: 29, juges: 36 },
+        zinzin: { oui: 10, juges: 33 },
         texte: 'La parodie IA qui surfe sur le buzz du feat Mischa x Bamby.',
       },
       {
         auteur: '@rerB_survivor',
-        votes: 181,
+        capte: { oui: 1, juges: 4 },
+        zinzin: { oui: 3, juges: 5 },
         texte: "Un feat tellement attendu que même l'ordinateur a voulu poser un couplet.",
       },
       {
         auteur: '@tonton_graal',
-        votes: 66,
+        capte: { oui: 6, juges: 24 },
+        zinzin: { oui: 19, juges: 26 },
         texte:
           "J'ai cru que c'était le vrai. Je l'ai fait écouter à mes collègues. Je télétravaille.",
       },

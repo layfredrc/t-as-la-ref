@@ -6,7 +6,9 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { REFS_MAQUETTE as REFS, miniature, type RefMaquette } from '@/lib/maquette/refs'
 import { lienPartage } from '@/lib/maquette/lienPartage'
+import { mesurer, type Avis } from '@/lib/maquette/jauges'
 import { jouerBruit } from '@/lib/maquette/sons'
+import { Aiguilles } from './Aiguilles'
 import { BoutonJeu } from './BoutonJeu'
 import { Boucle, EcranVideo } from './Ecran'
 
@@ -15,100 +17,162 @@ type Statut = 'Tu l’avais' | 'Captée' | 'Perdue'
 
 type Partie = {
   phase: Phase
-  /** Écran à retrouver si on renonce à écrire. */
-  retour: Phase
+  /** « Prouve-le » : on écrit avant de voir les réponses des autres. */
+  chauffe: boolean
   index: number
   essai: number
-  choix: number | null
+  /** Ce que le joueur a pensé de chaque réponse de la ref en cours. */
+  avis: Record<number, Avis>
   brouillon: string
   statuts: Record<string, Statut>
   miennes: Record<string, string>
   aura: number
+  /** Nombre de « J’ai la ref » : on demande de prouver au premier, puis un sur trois. */
+  annonces: number
+  chauffes: number
+  ecritesAChaud: number
 }
 
 const DEBUT: Partie = {
   phase: 'start',
-  retour: 'duel',
+  chauffe: false,
   index: 0,
   essai: 0,
-  choix: null,
+  avis: {},
   brouillon: '',
   statuts: {},
   miennes: {},
   aura: 0,
+  annonces: 0,
+  chauffes: 0,
+  ecritesAChaud: 0,
 }
 
 const TITRES_ESSAI = ['Bouge pas, on t’explique', 'OK, autrement', 'Dernière chance']
-const AURA_GAGNEE = 30
+const PROUVER_UN_SUR = 3
+
+/** 10 aura par personne qui capte, 5 de moins par personne laissée paumée. */
+type Verdict = { titre: string; aura: number; personnes: number }
+
+/** Simule les autres joueurs : une explication sur deux passe mal. */
+const verdict = (titre: string, rang: number): Verdict =>
+  rang % 2 === 1 ? { titre, aura: 30, personnes: 3 } : { titre, aura: -15, personnes: 3 }
+
 const TELES = { video: '/maquette/teles.mp4', affiche: '/maquette/teles.jpg' }
 
 export function MaquetteJeu() {
   const [partie, setPartie] = useState<Partie>(DEBUT)
   const [muet, setMuet] = useState(false)
   const [voirOriginal, setVoirOriginal] = useState(false)
-  /** Titre de la ref dont l'explication vient de rapporter de l'aura. */
-  const [gain, setGain] = useState<string | null>(null)
-  const [enAttente, setEnAttente] = useState<string | null>(null)
+  /** Ce que les autres ont pensé de ta dernière explication. */
+  const [annonce, setAnnonce] = useState<Verdict | null>(null)
+  const [enAttente, setEnAttente] = useState<Verdict | null>(null)
 
-  const { phase, index, essai, choix, statuts, miennes } = partie
+  const { phase, index, essai, avis, statuts, miennes } = partie
   const refJeu = REFS[index]
   const derniere = index === REFS.length - 1
   const enJeu = phase !== 'start' && phase !== 'fin'
   const mienne = miennes[refJeu.id]
   const remake = refJeu.remake && !voirOriginal ? refJeu.remake : null
 
-  // Simule les autres joueurs : ils votent pour ton explication une ref plus tard.
+  // Les autres jugent ton explication une ref plus tard.
   useEffect(() => {
     if (!enAttente) return
     const t = setTimeout(() => {
-      setPartie((p) => ({ ...p, aura: p.aura + AURA_GAGNEE }))
-      setGain(enAttente)
+      setPartie((p) => ({ ...p, aura: p.aura + enAttente.aura }))
+      setAnnonce(enAttente)
       setEnAttente(null)
-      jouerBruit('aura')
+      jouerBruit(enAttente.aura > 0 ? 'aura' : 'refuser')
     }, 1200)
     return () => clearTimeout(t)
   }, [enAttente])
 
   useEffect(() => {
-    if (!gain) return
-    const t = setTimeout(() => setGain(null), 4500)
+    if (!annonce) return
+    const t = setTimeout(() => setAnnonce(null), 4500)
     return () => clearTimeout(t)
-  }, [gain])
+  }, [annonce])
 
   const aller = (suite: Partial<Partie>) => setPartie((p) => ({ ...p, ...suite }))
   const noter = (statut: Statut) => ({ statuts: { ...statuts, [refJeu.id]: statut } })
 
   const suivante = () => {
     jouerBruit('valider')
-    // Un gain pas encore tombé ne doit pas se perdre si on enchaîne vite.
-    const reste = enAttente ? AURA_GAGNEE : 0
-    const aura = partie.aura + reste
-    setGain(null)
+    // Un verdict pas encore tombé ne doit pas se perdre si on enchaîne vite.
+    const aura = partie.aura + (enAttente?.aura ?? 0)
+    const jugement = mienne ? verdict(refJeu.titre, Object.keys(miennes).length) : null
+    setAnnonce(null)
     setEnAttente(null)
     if (derniere) {
-      aller({ phase: 'fin', aura: aura + (mienne ? AURA_GAGNEE : 0) })
+      aller({ phase: 'fin', aura: aura + (jugement?.aura ?? 0) })
       return
     }
-    aller({ phase: 'question', index: index + 1, essai: 0, choix: null, brouillon: '', aura })
+    aller({ phase: 'question', index: index + 1, essai: 0, avis: {}, brouillon: '', aura })
     setVoirOriginal(false)
-    if (mienne) setEnAttente(refJeu.titre)
+    setEnAttente(jugement)
+  }
+
+  const annoncerRef = () => {
+    jouerBruit('valider')
+    const chauffe = partie.annonces % PROUVER_UN_SUR === 0
+    aller({
+      phase: chauffe ? 'ecrire' : 'duel',
+      chauffe,
+      annonces: partie.annonces + 1,
+      chauffes: partie.chauffes + (chauffe ? 1 : 0),
+      ...noter('Tu l’avais'),
+    })
+  }
+
+  const publier = () => {
+    jouerBruit('valider')
+    aller({
+      phase: partie.chauffe ? 'duel' : 'classement',
+      miennes: { ...miennes, [refJeu.id]: partie.brouillon.trim() },
+      ecritesAChaud: partie.ecritesAChaud + (partie.chauffe ? 1 : 0),
+    })
+  }
+
+  /** Une réponse installée contre la plus fraîche, sans dire laquelle est laquelle. */
+  const duel = index % 2 === 0 ? [0, 1] : [1, 0]
+
+  const trancher = (choix: number) => {
+    jouerBruit('valider')
+    aller({
+      phase: 'classement',
+      avis: Object.fromEntries(duel.map((i) => [i, { zinzin: i === choix }])),
+    })
+  }
+
+  const juger = (capte: boolean) => {
+    jouerBruit(capte ? 'valider' : 'refuser')
+    const suite = { avis: { ...avis, [essai]: { capte } } }
+    if (capte) aller({ phase: 'bilan', ...suite, ...noter('Captée') })
+    else if (essai < refJeu.explications.length - 1) aller({ essai: essai + 1, ...suite })
+    else aller({ phase: 'bilan', ...suite, ...noter('Perdue') })
   }
 
   const rejouer = () => {
-    setGain(null)
+    setAnnonce(null)
     setEnAttente(null)
     setVoirOriginal(false)
     setPartie({ ...DEBUT, phase: 'question' })
   }
 
-  const classement = refJeu.explications
-    .map((e, i) => ({ ...e, votes: e.votes + (choix === i ? 1 : 0), choisie: choix === i }))
-    .sort((a, b) => b.votes - a.votes)
-    .slice(0, mienne ? 2 : 3)
+  const reponses = refJeu.explications.map((e, i) => ({ ...e, i, scores: mesurer(e, avis[i]) }))
+  /** Le choix du joueur d'abord, pour qu'il voie bouger son aiguille, puis les plus zinzins. */
+  const classement = [...reponses].sort(
+    (a, b) =>
+      Number(avis[b.i]?.zinzin ?? false) - Number(avis[a.i]?.zinzin ?? false) ||
+      b.scores.zinzin.apres - a.scores.zinzin.apres,
+  )
+  /** Les réponses déjà jugées par quelqu'un qui n'avait pas la ref, la dernière d'abord. */
+  const essayees = reponses.slice(0, essai + 1).reverse()
 
   return (
-    <main className='fixed inset-0 overflow-hidden bg-[var(--fg)] text-[17px] leading-snug text-[var(--fg)] [font-family:Satoshi,system-ui,sans-serif]'>
-      <div className='relative mx-auto h-dvh max-w-[430px] overflow-hidden bg-[var(--accent4)]'>
+    <main className='fixed inset-0 overflow-clip bg-[var(--fg)] text-[17px] leading-snug text-[var(--fg)] [font-family:Satoshi,system-ui,sans-serif]'>
+      {/* `clip` et pas `hidden` : le focus du champ de texte ferait défiler le cadre. */}
+      <div className='relative mx-auto h-dvh max-w-[430px] overflow-clip bg-[var(--accent4)]'>
         {!enJeu && <Boucle {...TELES} />}
         {enJeu && remake && <Boucle {...remake} />}
         {enJeu && !remake && (
@@ -144,12 +208,17 @@ export function MaquetteJeu() {
           </div>
         )}
 
-        {gain && (
+        {annonce && (
           <p
             role='status'
-            className='absolute inset-x-4 top-16 z-30 rounded-xl border-2 border-black bg-[var(--accent2)] px-3.5 py-3 shadow-[-4px_4px_0_var(--fg)]'
+            className={cn(
+              'absolute inset-x-4 top-16 z-30 rounded-xl border-2 border-black px-3.5 py-3 shadow-[-4px_4px_0_var(--fg)]',
+              annonce.aura > 0 ? 'bg-[var(--accent2)]' : 'bg-[var(--bg2)]',
+            )}
           >
-            +{AURA_GAGNEE} aura. 3 personnes ont capté « {gain} » grâce à toi.
+            {annonce.aura > 0
+              ? `+${annonce.aura} aura. ${annonce.personnes} personnes ont capté «\u00a0${annonce.titre}\u00a0» grâce à toi.`
+              : `${annonce.aura} aura. ${annonce.personnes} personnes sont reparties de «\u00a0${annonce.titre}\u00a0» plus perdues qu’en arrivant.`}
           </p>
         )}
 
@@ -199,10 +268,7 @@ export function MaquetteJeu() {
               </BoutonJeu>
               <BoutonJeu
                 className='min-h-[92px] bg-[var(--accent5)] text-[25px] leading-none'
-                onClick={() => {
-                  jouerBruit('valider')
-                  aller({ phase: 'duel', ...noter('Tu l’avais') })
-                }}
+                onClick={annoncerRef}
               >
                 J’ai
                 <br />
@@ -218,32 +284,16 @@ export function MaquetteJeu() {
             titre={TITRES_ESSAI[essai]}
             actions={
               <>
-                <BoutonJeu
-                  className='bg-white'
-                  onClick={() => {
-                    jouerBruit('refuser')
-                    if (essai < refJeu.explications.length - 1) aller({ essai: essai + 1 })
-                    else aller({ phase: 'bilan', ...noter('Perdue') })
-                  }}
-                >
+                <BoutonJeu className='bg-white' onClick={() => juger(false)}>
                   Rien compris
                 </BoutonJeu>
-                <BoutonJeu
-                  className='bg-[var(--accent5)]'
-                  onClick={() => {
-                    jouerBruit('valider')
-                    aller({ phase: 'bilan', ...noter('Captée') })
-                  }}
-                >
+                <BoutonJeu className='bg-[var(--accent5)]' onClick={() => juger(true)}>
                   J’ai capté
                 </BoutonJeu>
               </>
             }
           >
-            <Carte
-              texte={refJeu.explications[essai].texte}
-              auteur={refJeu.explications[essai].auteur}
-            />
+            <Carte texte={refJeu.explications[essai].texte} />
           </Panneau>
         )}
 
@@ -259,36 +309,39 @@ export function MaquetteJeu() {
           >
             <p>
               {statuts[refJeu.id] === 'Perdue'
-                ? 'Trois personnes ont essayé. On ne peut plus rien pour toi.'
-                : `${refJeu.explications[essai].auteur} gagne 10 aura pour t’avoir sorti de là. La ref est sur ta carte mémoire.`}
+                ? 'Trois personnes ont essayé, et elles y laissent 5 aura chacune. On ne peut plus rien pour toi.'
+                : `${refJeu.explications[essai].auteur} gagne 10 aura pour t’avoir sorti de là.`}
             </p>
+            {essayees.map((e) => (
+              <Carte key={e.i} texte={e.texte} auteur={e.auteur} scores={e.scores} />
+            ))}
           </Panneau>
         )}
 
         {phase === 'duel' && (
           <Panneau
-            chiffre={`${refJeu.pourcent} % ont la ref`}
-            titre='Prouve-le. Laquelle explique le mieux ?'
+            chiffre={mienne ? 'C’est noté. Au tour des autres.' : `${refJeu.pourcent} % ont la ref`}
+            titre='Laquelle est la plus zinzin ?'
             actions={
               <BoutonJeu
-                className='col-span-2 bg-[var(--accent2)]'
-                onClick={() => aller({ phase: 'ecrire', retour: 'duel' })}
+                className='col-span-2 bg-white'
+                onClick={() => {
+                  jouerBruit('refuser')
+                  aller({ phase: 'classement' })
+                }}
               >
-                Nulles. Je fais mieux
+                Aucune des deux
               </BoutonJeu>
             }
           >
-            {refJeu.explications.slice(0, 2).map((e, i) => (
+            {duel.map((i) => (
               <BoutonJeu
-                key={e.auteur}
+                key={i}
                 className='shrink-0 bg-white px-4 py-3 text-left text-base font-medium normal-case not-italic leading-snug'
                 style={{ fontFamily: 'Satoshi, system-ui, sans-serif' }}
-                onClick={() => {
-                  jouerBruit('valider')
-                  aller({ phase: 'classement', choix: i })
-                }}
+                onClick={() => trancher(i)}
               >
-                {e.texte}
+                {refJeu.explications[i].texte}
               </BoutonJeu>
             ))}
           </Panneau>
@@ -296,23 +349,24 @@ export function MaquetteJeu() {
 
         {phase === 'ecrire' && (
           <Panneau
-            chiffre={`${refJeu.pourcent} % ont la ref`}
-            titre='Vas-y, explique'
+            chiffre={
+              partie.chauffe
+                ? 'Une phrase suffit. Les réponses des autres s’ouvrent juste après.'
+                : `${refJeu.pourcent} % ont la ref`
+            }
+            titre={partie.chauffe ? 'Ah ouais ? Prouve-le' : 'Vas-y, explique'}
             actions={
               <>
-                <BoutonJeu className='bg-white' onClick={() => aller({ phase: partie.retour })}>
-                  Retour
+                <BoutonJeu
+                  className='bg-white'
+                  onClick={() => aller({ phase: partie.chauffe ? 'duel' : 'classement' })}
+                >
+                  {partie.chauffe ? 'Passer' : 'Retour'}
                 </BoutonJeu>
                 <BoutonJeu
                   className='bg-[var(--accent5)]'
                   disabled={!partie.brouillon.trim()}
-                  onClick={() => {
-                    jouerBruit('valider')
-                    aller({
-                      phase: 'classement',
-                      miennes: { ...miennes, [refJeu.id]: partie.brouillon.trim() },
-                    })
-                  }}
+                  onClick={publier}
                 >
                   Publier
                 </BoutonJeu>
@@ -323,7 +377,7 @@ export function MaquetteJeu() {
               aria-label={`Ton explication de « ${refJeu.titre} »`}
               autoFocus
               maxLength={160}
-              rows={4}
+              rows={3}
               value={partie.brouillon}
               onChange={(e) => aller({ brouillon: e.target.value })}
               placeholder='Comme si tu parlais à ton daron'
@@ -335,13 +389,13 @@ export function MaquetteJeu() {
         {phase === 'classement' && (
           <Panneau
             chiffre={`${refJeu.pourcent} % ont la ref`}
-            titre='Le classement'
+            titre='Le verdict'
             actions={
               <>
                 <BoutonJeu
                   className='bg-[var(--accent2)]'
                   disabled={Boolean(mienne)}
-                  onClick={() => aller({ phase: 'ecrire', retour: 'classement' })}
+                  onClick={() => aller({ phase: 'ecrire', chauffe: false })}
                 >
                   Je fais mieux
                 </BoutonJeu>
@@ -355,17 +409,17 @@ export function MaquetteJeu() {
               <Carte
                 texte={mienne}
                 auteur='@toi'
-                votes='à l’instant'
+                note='personne ne t’a jugé, encore'
                 className='bg-[var(--accent2)]'
               />
             )}
             {classement.map((e) => (
               <Carte
-                key={e.auteur}
+                key={e.i}
                 texte={e.texte}
                 auteur={e.auteur}
-                votes={`${e.votes} votes${e.choisie ? ', dont toi' : ''}`}
-                className={e.choisie ? 'bg-[var(--accent5)]' : undefined}
+                note={avis[e.i]?.zinzin ? 'ton choix' : undefined}
+                scores={e.scores}
               />
             ))}
           </Panneau>
@@ -376,6 +430,8 @@ export function MaquetteJeu() {
             statuts={statuts}
             aura={partie.aura}
             expliquees={Object.keys(miennes).length}
+            chauffes={partie.chauffes}
+            ecritesAChaud={partie.ecritesAChaud}
             onRejouer={rejouer}
           />
         )}
@@ -389,7 +445,7 @@ type PanneauProps = { chiffre: string; titre: string; children: ReactNode; actio
 /** Le contenu défile, les boutons restent en bas, et la vidéo reste visible au-dessus. */
 function Panneau({ chiffre, titre, children, actions }: PanneauProps) {
   return (
-    <section className='absolute inset-x-0 bottom-0 z-10 flex max-h-[max(360px,calc(100dvh-360px))] flex-col gap-3 rounded-t-[22px] border-t-[3px] border-black bg-[var(--bg)] px-5 pb-6 pt-4 duration-300 animate-in slide-in-from-bottom-16 motion-reduce:animate-none'>
+    <section className='absolute inset-x-0 bottom-0 z-10 flex max-h-[max(min(470px,calc(100dvh-150px)),calc(100dvh-360px))] flex-col gap-3 rounded-t-[22px] border-t-[3px] border-black bg-[var(--bg)] px-5 pb-6 pt-4 duration-300 animate-in slide-in-from-bottom-16 motion-reduce:animate-none'>
       <p className='text-[15px]'>{chiffre}</p>
       <h2 className='font-rader text-[26px] font-bold uppercase italic leading-none'>{titre}</h2>
       <div className='no-scrollbar -ml-1 flex min-h-0 flex-col gap-3 overflow-y-auto pb-1.5 pl-1'>
@@ -400,9 +456,16 @@ function Panneau({ chiffre, titre, children, actions }: PanneauProps) {
   )
 }
 
-type CarteProps = { texte: string; auteur: string; votes?: string; className?: string }
+type CarteProps = {
+  texte: string
+  /** Absent tant que le joueur n'a pas jugé : on compare à l'aveugle. */
+  auteur?: string
+  note?: string
+  scores?: ReturnType<typeof mesurer>
+  className?: string
+}
 
-function Carte({ texte, auteur, votes, className }: CarteProps) {
+function Carte({ texte, auteur, note, scores, className }: CarteProps) {
   return (
     <div
       className={cn(
@@ -411,10 +474,13 @@ function Carte({ texte, auteur, votes, className }: CarteProps) {
       )}
     >
       <p className='break-words'>{texte}</p>
-      <p className='flex justify-between gap-2.5 font-supplymono text-sm font-bold'>
-        <span>{auteur}</span>
-        {votes && <span className='shrink-0'>{votes}</span>}
-      </p>
+      {auteur && (
+        <p className='flex justify-between gap-2.5 font-supplymono text-sm font-bold'>
+          <span>{auteur}</span>
+          {note && <span className='text-right'>{note}</span>}
+        </p>
+      )}
+      {scores && <Aiguilles {...scores} />}
     </div>
   )
 }
@@ -423,10 +489,19 @@ type CarteMemoireProps = {
   statuts: Record<string, Statut>
   aura: number
   expliquees: number
+  chauffes: number
+  ecritesAChaud: number
   onRejouer: () => void
 }
 
-function CarteMemoire({ statuts, aura, expliquees, onRejouer }: CarteMemoireProps) {
+function CarteMemoire({
+  statuts,
+  aura,
+  expliquees,
+  chauffes,
+  ecritesAChaud,
+  onRejouer,
+}: CarteMemoireProps) {
   const connues = Object.values(statuts).filter((s) => s === 'Tu l’avais').length
   const rang =
     connues >= 4 ? 'Zinzin certifié' : connues >= 2 ? 'Zinzin à mi-temps' : 'Touriste de l’internet'
@@ -471,8 +546,10 @@ function CarteMemoire({ statuts, aura, expliquees, onRejouer }: CarteMemoireProp
         <p>
           Tu avais {connues} {connues > 1 ? 'refs' : 'ref'} sur {REFS.length}.{' '}
           {expliquees > 0
-            ? `T’as expliqué ${expliquees} ${expliquees > 1 ? 'refs' : 'ref'}, et des gens t’ont cru.`
+            ? `T’as expliqué ${expliquees} ${expliquees > 1 ? 'refs' : 'ref'}, et des gens t’ont lu.`
             : 'Zéro aura, parce que t’as rien expliqué. L’aura, ça se mérite.'}
+          {chauffes > 0 &&
+            ` On t’a dit « prouve-le » ${chauffes} fois, t’as répondu ${ecritesAChaud} fois.`}
         </p>
       </div>
       <div className='mt-auto grid shrink-0 grid-cols-2 gap-3.5'>
