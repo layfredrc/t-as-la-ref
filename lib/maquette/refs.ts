@@ -218,7 +218,10 @@ export const REFS_MAQUETTE: RefMaquette[] = [
  * Miniature basse résolution : agrandie sans lissage, elle fait le décor
  * pixelisé. TikTok n'en donne pas de durable (ses liens d'images expirent).
  */
-export function miniature({ url, mediaType }: RefMaquette): string | null {
+export function miniature({
+  url,
+  mediaType,
+}: Pick<RefMaquette, 'url' | 'mediaType'>): string | null {
   const id = mediaType === 'youtube' ? extractYoutubeId(url) : null
   return id ? `https://i.ytimg.com/vi/${id}/default.jpg` : null
 }
