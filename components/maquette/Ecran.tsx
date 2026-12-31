@@ -1,7 +1,7 @@
 'use client'
 /* eslint-disable @next/next/no-img-element -- miniatures YouTube de 120 px, agrandies exprès */
 
-import { useRef, useState } from 'react'
+import { useRef, useState, type MouseEvent } from 'react'
 import { Play, Volume2, VolumeX } from 'lucide-react'
 import { VideoPlayer } from '@/components/VideoPlayer/VideoPlayer'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
@@ -28,17 +28,25 @@ export function Boucle({ video, affiche }: { video: string; affiche: string }) {
   )
 }
 
-type EcranProps = { refJeu: RefMaquette; muet: boolean; onMuet: (muet: boolean) => void }
+type EcranProps = {
+  refJeu: Pick<RefMaquette, 'url' | 'mediaType' | 'vertical'>
+  muet: boolean
+  onMuet: (muet: boolean) => void
+  /** Affiché dans le bouton tant que le son est coupé. */
+  inviteSon?: string
+}
 
 /**
  * La vraie vidéo : plein écran si elle est verticale, sinon dans une télé posée
  * sur un décor pixelisé tiré de sa propre miniature. Rien à générer par ref.
  */
-export function EcranVideo({ refJeu, muet, onMuet }: EcranProps) {
+export function EcranVideo({ refJeu, muet, onMuet, inviteSon }: EcranProps) {
   const lecteur = useRef<MediaElement | null>(null)
   const [pause, setPause] = useState(false)
 
-  const basculerLecture = () => {
+  const basculerLecture = (event: MouseEvent<HTMLButtonElement>) => {
+    // Un swipe finit aussi par un `click`, que Swiper neutralise : il ne met pas en pause.
+    if (event.defaultPrevented) return
     const media = lecteur.current
     if (!media) return
     if (media.paused) {
@@ -78,8 +86,12 @@ export function EcranVideo({ refJeu, muet, onMuet }: EcranProps) {
       type='button'
       onClick={basculerSon}
       aria-label={muet ? 'Activer le son' : 'Couper le son'}
-      className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 border-black bg-[var(--accent2)] text-[var(--fg)]'
+      className={cn(
+        'flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-black bg-[var(--accent2)] text-[var(--fg)]',
+        muet && inviteSon && 'px-3.5 text-[15px] font-bold',
+      )}
     >
+      {muet && inviteSon}
       {muet ? <VolumeX className='h-5 w-5' /> : <Volume2 className='h-5 w-5' />}
     </button>
   )

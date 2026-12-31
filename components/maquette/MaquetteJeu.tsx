@@ -8,8 +8,8 @@ import { REFS_MAQUETTE as REFS, miniature, type RefMaquette } from '@/lib/maquet
 import { lienPartage } from '@/lib/maquette/lienPartage'
 import { mesurer, type Avis } from '@/lib/maquette/jauges'
 import { jouerBruit } from '@/lib/maquette/sons'
-import { Aiguilles } from './Aiguilles'
 import { BoutonJeu } from './BoutonJeu'
+import { Carte } from './CarteReponse'
 import { Boucle, EcranVideo } from './Ecran'
 
 type Phase = 'start' | 'question' | 'pas' | 'bilan' | 'duel' | 'ecrire' | 'classement' | 'fin'
@@ -453,35 +453,6 @@ function Panneau({ chiffre, titre, children, actions }: PanneauProps) {
       </div>
       <div className='grid shrink-0 grid-cols-2 gap-3.5'>{actions}</div>
     </section>
-  )
-}
-
-type CarteProps = {
-  texte: string
-  /** Absent tant que le joueur n'a pas jugé : on compare à l'aveugle. */
-  auteur?: string
-  note?: string
-  scores?: ReturnType<typeof mesurer>
-  className?: string
-}
-
-function Carte({ texte, auteur, note, scores, className }: CarteProps) {
-  return (
-    <div
-      className={cn(
-        'flex shrink-0 flex-col gap-1.5 rounded-[14px] border-2 border-black bg-white px-3.5 py-3',
-        className,
-      )}
-    >
-      <p className='break-words'>{texte}</p>
-      {auteur && (
-        <p className='flex justify-between gap-2.5 font-supplymono text-sm font-bold'>
-          <span>{auteur}</span>
-          {note && <span className='text-right'>{note}</span>}
-        </p>
-      )}
-      {scores && <Aiguilles {...scores} />}
-    </div>
   )
 }
 
