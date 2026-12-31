@@ -37,9 +37,9 @@ Le contenu est généré par les utilisateurs — pas par des éditeurs.
 ```
 app/
   (auth)/             # login, onboarding
-  feed/               # feed principal
-  ref/[slug]/         # page détail
-  ajouter/            # flow ajout multi-step
+  feed/               # le jeu : une partie de 6 refs
+  ref/[slug]/         # la même feed, ouverte sur cette ref
+  add/                # ramener une ref, en un écran
   profil/[username]/  # profil utilisateur
   api/
     refs/create/      # POST
@@ -47,7 +47,8 @@ app/
     comments/         # POST
 components/
   ui/                 # ShadCN — ne pas modifier
-  ref/                # RefCard, RefPlayer, MediaEmbed, AddRefForm...
+  jeu/                # Jeu, FeedJeu, Revelation, LancerDefi, SceneDefi...
+  ref/                # MediaEmbed, VideoProgress, CommentSection...
   layout/             # Navbar, Sidebar
 lib/
   supabase/           # server.ts + browser.ts
@@ -169,70 +170,33 @@ CREATE TABLE comments (
 
 ---
 
-## Flow d'ajout — Specs
+## Le jeu — la feed, la révélation, le défi
 
-### Parcours
+Trois écrans, une boucle. Le détail des règles est dans la migration 008 et
+vérifié par `supabase/tests/jeu.sql`.
 
-```
-Clic "Ajouter" → guard auth (/login si non connecté) → /ajouter
-  Step 1 : Média    — URL + détection auto + embed preview
-  Step 2 : La ref   — titre + type + origine + vibe + contexte
-  Step 3 : Dérivés  — optionnel, skippable, max 3 URLs
-  Preview           — rendu exact de la RefCard
-  Submit            — POST /api/refs/create → redirect /ref/[slug]
-```
+- **`/feed`, jouer** : une partie de 6 refs vidéo, tirée côté serveur
+  (`lib/jeu/partie.ts`). « T'as la ref ? », deux boutons, ou swipe pour passer.
+  `?defi=slug,slug&score=n` ouvre les refs d'un défi, dans l'ordre.
+- **`/ref/[slug]`, la révélation** : la même feed, qui commence par cette ref.
+  Les explications et leurs scores ne s'ouvrent qu'après la réponse. Une ref sans
+  vidéo (Spotify, tweet, carte) garde sa fiche.
+- **`/add`, le défi** : un écran, trois champs (lien TikTok ou YouTube, titre,
+  première explication). Puis la scène où les vrais passages arrivent en direct,
+  rejouée au retour (`components/jeu/SceneDefi.tsx`).
 
-### Step 1 — Média
+Règles qui ne se négocient pas dans le code :
 
-- Champ URL unique, autofocus, paste-friendly
-- Détection `media_type` via regex sur l'URL (voir `detectMediaType.ts`)
-- Badge coloré du réseau détecté : YouTube 🔴 / TikTok 🖤 / Twitter/X ⚫ / Instagram 🟣
-- Preview embed instantanée sous le champ
-- Erreur fun si URL non reconnue : "On capte pas la ref..."
+1. **L'aura se calcule en base, nulle part ailleurs.** Les tables `jeu_*` sont
+   fermées au navigateur (RLS sans policy) ; tout passe par les fonctions `jeu_*`.
+2. **Rien de faux.** Aucun pseudo, vote ou pourcentage inventé. Sous 10 réponses,
+   pas de pourcentage.
+3. **On joue sans compte.** Les réponses vont d'abord dans le carnet du navigateur
+   (`lib/jeu/carnet.ts`), envoyé à la connexion. Le cookie `refs_vues` évite de
+   retirer les mêmes refs.
+4. **Le tirage part sans auteur ni score** : on juge à l'aveugle.
 
-### Step 2 — La ref
-
-- **Titre** : input, 60 chars max, compteur live
-- **Type de ref** : grid de cards emoji, sélection unique, obligatoire
-- **Origine** : grid de cards emoji, sélection unique, obligatoire
-- **Vibe** : grid de cards emoji, sélection unique, obligatoire
-- **Contexte** : textarea optionnel, 500 chars, placeholder engageant
-- Le réseau de circulation EST DÉTECTÉ AUTOMATIQUEMENT depuis l'URL step 1 — ne pas le demander
-
-### Step 3 — Dérivés (skip possible)
-
-- Max 3 URLs additionnelles
-- Preview thumbnail pour chaque URL valide
-- Bouton "Passer" très visible, sans friction
-
-### Preview finale
-
-- Rendu exact de la `RefCard` telle qu'elle apparaît dans le feed
-- Récap des 3 tags sélectionnés (pills)
-- Bouton "Publier la ref 🚀"
-
-### API POST /api/refs/create
-
-```typescript
-// Body
-{
-  titre: string
-  media_url: string
-  media_type: 'youtube' | 'tiktok' | 'twitter' | 'instagram' | 'video'
-  thumbnail?: string
-  contexte?: string
-  score_culture?: 'inconnu' | 'gen-z' | 'cultissime'
-  tag_ids: string[]      // UUIDs (obligatoire, min 3 — un de chaque axe)
-  derives?: string[]     // URLs (max 3, optionnel)
-}
-// Steps serveur :
-// 1. Vérifier session → 401 si absent
-// 2. generateSlug(titre) → vérifier unicité → suffix si collision
-// 3. INSERT refs → récupérer id
-// 4. INSERT refs_tags (boucle tag_ids)
-// 5. INSERT refs_derives (boucle derives)
-// 6. Return { slug }
-```
+`/jeu` et `/maquette` sont l'ancienne maquette, au contenu inventé.
 
 ---
 
@@ -388,7 +352,7 @@ Utiliser les classes utilitaires Tailwind custom : `.bg-bg`, `.bg-fg`, `.text-fg
 
 - Feed utilise Swiper (vertical, mousewheel + keyboard modules)
 - Pas de CSS snap scroll (double scrollbar), pas d'IntersectionObserver
-- Pattern isActive → mount dans RefCard pour éviter les CSP violations
+- Une seule vidéo montée à la fois, celle de la ref active
 - react-player v3 : prop `src` (pas `url`), web components à importer
   explicitement (`youtube-video-element`, `tiktok-video-element`...)
 ### Feed — la vidéo est une image, pas une surface de contrôle
@@ -398,50 +362,23 @@ Un iframe cross-origin avale tous les gestes qui démarrent au-dessus de lui. On
 ne peut donc pas à la fois le recouvrir (pour que Swiper voie le swipe) et le
 laisser atteignable (pour que ses contrôles marchent). Dix commits ont oscillé
 entre les deux ; c'est tranché pour `youtube`, `tiktok` et `video` — la liste
-`MEDIAS_VIDEO` de `lib/utils/detectMediaType.ts`, qui décide du gabarit dans
-`RefCard` :
+`MEDIAS_VIDEO` de `lib/utils/detectMediaType.ts`, qui décide aussi de ce qui se
+joue dans la feed :
 
 - Dans le feed, l'embed vidéo est recouvert **à 100 %, sur tous les breakpoints**, et
   ses contrôles natifs sont coupés (`controls={false}`). Les deux web components
   traduisent l'absence d'attribut `controls` par `controls=0` dans l'URL de
   l'iframe : la barre n'existe même plus.
-- La carte fournit toutes les commandes : tap plein cadre pour play/pause,
-  bouton son dans la barre d'actions **visible aussi sur desktop**, et la barre
+- `components/jeu/Ecran.tsx` fournit toutes les commandes : tap sur la vidéo pour
+  play/pause, bouton son **visible aussi sur desktop**, et la barre
   de progression (`components/ref/VideoProgress.tsx`). Ne jamais remettre le
   bouton son en `sm:hidden` : `VideoPlayer` réaffirme `muted` à chaque rendu,
   donc sans notre bouton le son est structurellement impossible.
-- Le plein écran vit sur `/ref/[slug]`, où l'embed garde ses contrôles natifs
-  (aucun appelant hors du feed ne passe `controls`).
 - Ne jamais rouvrir une bande **au lecteur** en bas de l'écran : c'est là que
   les pouces démarrent un swipe, et c'est là que le bouton unmute de TikTok
   redirige vers tiktok.com. La seule zone du bas qui n'accepte pas le swipe
   vertical est notre barre de progression — 20px, en `swiper-no-swiping`, sans
   quoi un scrub horizontal part en changement de ref dès que le doigt dévie.
-
-### Feed — l'embed autonome, lui, reste cliquable
-
-Tout ce qui n'est pas vidéo — Spotify, SoundCloud, un tweet, une carte — apporte
-son propre lecteur. Le recouvrir ne protège aucun geste, ça rend juste le bouton
-play inatteignable : c'est exactement ce qui est arrivé aux refs audio, dont le
-lecteur était couvert par la couche de tap et dont le cadre `w-full` s'étirait
-sur toute la largeur en desktop.
-
-`RefCard` aiguille donc vers `CarteStatique` :
-
-- **L'embed garde ses commandes** : ni couche de tap, ni `pointer-events-none`,
-  ni `controls={false}`. Il est cliquable, et un geste qui démarre dessus lui
-  appartient — Swiper ne le voit pas, et c'est assumé.
-- **La mise en page ménage le swipe** au lieu de le capter : colonne encadrée et
-  centrée, embed contraint en largeur, gouttière de 76px à droite. Au-dessus, en
-  dessous et sur le côté, il reste largement de quoi swiper. C'est possible ici
-  parce que l'embed fait 152 à 352px de haut, là où une vidéo occupe l'écran.
-- **Pas de chrome vidéo** : ni bouton son, ni `VideoProgress`, ni overlay play —
-  ils ne piloteraient rien, `playerRef` n'existe pas pour ces embeds.
-- **La barre d'actions passe en `solide`** : le verre dépoli est pensé pour une
-  vidéo sombre, il donne des icônes blanches sur fond clair.
-- L'embed n'est monté que pour la ref active, avec une hauteur minimale
-  réservée : sinon le son d'une ref quittée continue, et la colonne des slides
-  voisines se recompose pendant le swipe.
 
 ### Feed mobile — geste et lecture
 
@@ -462,13 +399,8 @@ réintroduire :
   abandonne tout drag qui démarre sur l'élément déjà focus s'il est dans cette
   liste. Un seul tap sur la couche de tap suffisait donc à tuer tous les
   swipes suivants. Le feed retire `button` de la liste.
-- **Ne jamais mettre le loader de pagination en `SwiperSlide`** : il ajoute et
-  retire une slide pendant que l'utilisateur swipe (le préchargement part à
-  trois refs de la fin) et Swiper recompte en plein geste. Il est en
-  surimpression, hors de `<Swiper>`.
-- **Ne pas appeler `swiper.update()` sur `activeIndex`** : il tourne alors
-  pendant la transition et peut la faire revenir en arrière. Uniquement quand
-  le nombre de refs change.
+- **Ne pas ajouter ni retirer de slide pendant une partie** : Swiper recompte en
+  plein geste. Une nouvelle partie remonte toute la feed (`key`).
 - **L'autoplay se joue dans l'URL de l'iframe, au montage.** Il faut `mute=1`
   ET `autoplay=1` dedans : `react-player` applique `playing` depuis un effet,
   qui n'est pas un geste utilisateur, et la lecture est refusée.
@@ -509,15 +441,8 @@ les contrôles natifs : sans elle, aucun moyen d'avancer dans une vidéo.
 
 ### Feed — plein écran
 
-Le feed est la seule route sans en-tête mobile (voir `components/layout/MainShell.tsx`) :
-il occupe `h-dvh`, et le menu revient en surimpression dans la page. Une mesure
-de moins à tenir juste pour Swiper.
+`/feed`, `/ref` et `/add` n'ont pas d'en-tête mobile (voir
+`components/layout/MainShell.tsx`) : le jeu occupe `h-dvh`, et le menu revient en
+surimpression (`components/jeu/Cadre.tsx`).
 
-### Feed — diagnostic
-
-`/feed?debug=1` affiche un panneau qui lit, sur un vrai téléphone, ce
-qu'aucune émulation ne dit : l'élément réellement sous le doigt et son
-`touch-action`, les paramètres de l'URL de l'iframe, l'état du son renvoyé par
-le lecteur, et l'état interne de Swiper. À retirer une fois le feed stabilisé.
-
-_Septembre 2026_
+_Décembre 2026_

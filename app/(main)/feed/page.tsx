@@ -1,30 +1,28 @@
-import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query'
+import { cookies } from 'next/headers'
 import { createClient } from '@/utils/supabase/server'
-import { fetchRefsPage, refsQueryKey } from '@/lib/refs/fetchRefsPage'
-import { Feed } from '@/components/ref/Feed'
+import { Jeu } from '@/components/jeu/Jeu'
+import { lireVues, tirerPartie } from '@/lib/jeu/partie'
+import { REFS_PAR_PARTIE } from '@/lib/jeu/regles'
 
-/**
- * La première page de refs part avec le HTML.
- *
- * Avant, le feed était entièrement client : à l'arrivée, un écran
- * « Chargement des refs… », puis un aller-retour Supabase depuis le
- * navigateur, puis seulement la première vidéo. Ici la page 0 est lue côté
- * serveur et déshydratée dans le cache TanStack : `useInfiniteRefs` la trouve
- * déjà là et la première ref se monte au premier rendu.
- */
-export default async function FeedPage() {
-  const queryClient = new QueryClient()
-  const supabase = await createClient()
+type Props = { searchParams: Promise<{ defi?: string | string[]; score?: string | string[] }> }
 
-  await queryClient.prefetchInfiniteQuery({
-    queryKey: refsQueryKey,
-    queryFn: () => fetchRefsPage(supabase, 0),
-    initialPageParam: 0,
-  })
+const seul = (valeur?: string | string[]) => (Array.isArray(valeur) ? valeur[0] : valeur)
 
-  return (
-    <HydrationBoundary state={dehydrate(queryClient)}>
-      <Feed />
-    </HydrationBoundary>
-  )
+/** La feed est le jeu : une partie de six refs, tirée ici pour partir avec le HTML. */
+export default async function FeedPage({ searchParams }: Props) {
+  const params = await searchParams
+  const defi = seul(params.defi)?.split(',').filter(Boolean).slice(0, REFS_PAR_PARTIE)
+  const score = Number.parseInt(seul(params.score) ?? '', 10)
+  const aBattre = defi && score >= 0 && score <= REFS_PAR_PARTIE ? score : null
+
+  const [supabase, boite] = await Promise.all([createClient(), cookies()])
+  const [refs, session] = await Promise.all([
+    tirerPartie(supabase, { vues: lireVues(boite.get('refs_vues')?.value), defi }),
+    supabase.auth.getUser(),
+  ])
+  const chemin = defi?.length
+    ? `/feed?${new URLSearchParams({ defi: defi.join(','), ...(aBattre !== null && { score: String(aBattre) }) })}`
+    : '/feed'
+
+  return <Jeu refs={refs} connecte={session.data.user !== null} chemin={chemin} aBattre={aBattre} />
 }

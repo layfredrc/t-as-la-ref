@@ -45,7 +45,7 @@ export default function ClientLayout({ children }: { children: ReactNode }) {
    * défiler, il occupe exactement la hauteur du viewport. On retire carrément
    * la couche plutôt que de compter sur elle pour passer son tour.
    */
-  if (pathname?.startsWith('/feed')) return <>{children}</>
+  if (/^\/(feed|ref|add)(\/|$)/.test(pathname ?? '')) return <>{children}</>
 
   return (
     <ReactLenis root options={options}>
