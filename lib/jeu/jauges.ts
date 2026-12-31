@@ -1,4 +1,5 @@
-import type { Explication, Jauge } from './refs'
+/** `oui` sur `juges` personnes ont poussé l'aiguille. */
+export type Jauge = { oui: number; juges: number }
 
 /**
  * Deux aiguilles par réponse, et chaque joueur n'en bouge qu'une :
@@ -18,7 +19,7 @@ function bouger(jauge: Jauge, avis: boolean | undefined): Mouvement {
   return { avant, apres: taux(suite), juges: suite.juges }
 }
 
-export const mesurer = (e: Explication, avis: Avis = {}) => ({
+export const mesurer = (e: { capte: Jauge; zinzin: Jauge }, avis: Avis = {}) => ({
   capte: bouger(e.capte, avis.capte),
   zinzin: bouger(e.zinzin, avis.zinzin),
 })

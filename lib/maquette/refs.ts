@@ -1,12 +1,10 @@
-import { extractYoutubeId, type MediaType } from '@/lib/utils/detectMediaType'
+import type { Jauge } from '@/lib/jeu/jauges'
+import type { MediaType } from '@/lib/utils/detectMediaType'
 
 /**
  * Contenu de la maquette. Les refs et leurs vidéos sont celles publiées sur le
  * site ; les pseudos, explications, votes et pourcentages sont inventés.
  */
-
-/** `oui` sur `juges` personnes ont poussé l'aiguille. */
-export type Jauge = { oui: number; juges: number }
 
 export type Explication = { auteur: string; texte: string; capte: Jauge; zinzin: Jauge }
 
@@ -213,12 +211,3 @@ export const REFS_MAQUETTE: RefMaquette[] = [
     ],
   },
 ]
-
-/**
- * Miniature basse résolution : agrandie sans lissage, elle fait le décor
- * pixelisé. TikTok n'en donne pas de durable (ses liens d'images expirent).
- */
-export function miniature({ url, mediaType }: RefMaquette): string | null {
-  const id = mediaType === 'youtube' ? extractYoutubeId(url) : null
-  return id ? `https://i.ytimg.com/vi/${id}/default.jpg` : null
-}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { profil, type Mouvement } from '@/lib/maquette/jauges'
+import { profil, type Mouvement } from '@/lib/jeu/jauges'
 
 /** Les deux aiguilles d'une réponse, révélées une fois que le joueur a jugé. */
 export function Aiguilles({ capte, zinzin }: { capte: Mouvement; zinzin: Mouvement }) {

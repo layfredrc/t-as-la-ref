@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import type { Metadata } from 'next'
@@ -11,7 +12,10 @@ import { BarometerReadout } from '@/components/ref/Barometer'
 import { BarometerVote } from '@/components/ref/BarometerVote'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import type { BarometerVote as BarometerVoteValue, MediaType, Tag } from '@/lib/types'
-import { mediaTypeLabels } from '@/lib/utils/detectMediaType'
+import { estVideoMedia, mediaTypeLabels } from '@/lib/utils/detectMediaType'
+import { Jeu } from '@/components/jeu/Jeu'
+import { MobileHeader } from '@/components/layout/MobileHeader'
+import { lireVues, tirerPartie } from '@/lib/jeu/partie'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -85,9 +89,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${ref.titre} — Ref de Zinzin`,
     description:
       ref.contexte ?? 'Une ref de plus dans la bibliothèque vivante de l’internet francophone.',
+    // L'aperçu envoyé à un pote pose la question, il ne donne pas la réponse.
     openGraph: {
-      title: ref.titre,
-      description: ref.contexte ?? undefined,
+      title: `${ref.titre} : t’as la ref ?`,
+      description: 'Réponds avant de voir ce que les autres en disent.',
       type: 'article',
     },
   }
@@ -99,7 +104,28 @@ export default async function RefPage({ params }: Props) {
 
   if (!result) notFound()
 
-  const { ref, tags, hashtags, author } = result
+  if (estVideoMedia(result.ref.media_type as MediaType)) return <RefEnJeu slug={slug} />
+  return <FicheRef fiche={result} />
+}
+
+/** Une vidéo se joue : la même feed, qui commence par cette ref. */
+async function RefEnJeu({ slug }: { slug: string }) {
+  const [supabase, boite] = await Promise.all([createClient(), cookies()])
+  const [refs, session] = await Promise.all([
+    tirerPartie(supabase, {
+      vues: lireVues(boite.get('refs_vues')?.value),
+      premiere: slug,
+    }),
+    supabase.auth.getUser(),
+  ])
+  return (
+    <Jeu refs={refs} connecte={session.data.user !== null} chemin={`/ref/${slug}`} refDirecte />
+  )
+}
+
+/** Un son, un tweet, un lieu : rien à jouer en plein écran, la fiche reste. */
+async function FicheRef({ fiche }: { fiche: NonNullable<Awaited<ReturnType<typeof getRef>>> }) {
+  const { ref, tags, hashtags, author } = fiche
 
   // Le vote de l'utilisateur courant est lu ici plutôt que côté client :
   // le curseur affiche sa position dès le premier rendu, sans à-coup.
@@ -122,7 +148,8 @@ export default async function RefPage({ params }: Props) {
   const username = author?.username ?? 'anonyme'
 
   return (
-    <main className='min-h-screen bg-[var(--bg)] px-4 py-8 sm:py-12'>
+    <main className='min-h-screen bg-[var(--bg)] px-4 pb-8 pt-24 sm:pb-12 md:pt-12'>
+      <MobileHeader />
       <div className='max-w-2xl mx-auto flex flex-col gap-8'>
         <Link
           href='/feed'

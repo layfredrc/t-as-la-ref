@@ -1,13 +1,15 @@
 'use client'
 /* eslint-disable @next/next/no-img-element -- miniatures YouTube de 120 px, agrandies exprès */
 
-import { useRef, useState } from 'react'
+import { useRef, useState, type MouseEvent } from 'react'
 import { Play, Volume2, VolumeX } from 'lucide-react'
 import { VideoPlayer } from '@/components/VideoPlayer/VideoPlayer'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
 import { commanderSon, type MediaElement } from '@/lib/utils/playerSound'
 import { cn } from '@/lib/utils'
-import { miniature, type RefMaquette } from '@/lib/maquette/refs'
+import { miniature } from '@/lib/jeu/media'
+import { mediaTypeLabels, type MediaType } from '@/lib/utils/detectMediaType'
+import { VideoProgress } from '@/components/ref/VideoProgress'
 
 /** Boucle 3D plein cadre. Avec « réduire les animations », seule l'affiche reste. */
 export function Boucle({ video, affiche }: { video: string; affiche: string }) {
@@ -28,17 +30,27 @@ export function Boucle({ video, affiche }: { video: string; affiche: string }) {
   )
 }
 
-type EcranProps = { refJeu: RefMaquette; muet: boolean; onMuet: (muet: boolean) => void }
+type EcranProps = {
+  refJeu: { url: string; mediaType: MediaType; vertical: boolean }
+  muet: boolean
+  onMuet: (muet: boolean) => void
+  /** Affiché dans le bouton tant que le son est coupé. */
+  inviteSon?: string
+  /** Barre de progression au ras du bord : le lecteur n'a plus ses contrôles natifs. */
+  progression?: boolean
+}
 
 /**
  * La vraie vidéo : plein écran si elle est verticale, sinon dans une télé posée
  * sur un décor pixelisé tiré de sa propre miniature. Rien à générer par ref.
  */
-export function EcranVideo({ refJeu, muet, onMuet }: EcranProps) {
+export function EcranVideo({ refJeu, muet, onMuet, inviteSon, progression }: EcranProps) {
   const lecteur = useRef<MediaElement | null>(null)
   const [pause, setPause] = useState(false)
 
-  const basculerLecture = () => {
+  const basculerLecture = (event: MouseEvent<HTMLButtonElement>) => {
+    // Un swipe finit aussi par un `click`, que Swiper neutralise : il ne met pas en pause.
+    if (event.defaultPrevented) return
     const media = lecteur.current
     if (!media) return
     if (media.paused) {
@@ -57,7 +69,7 @@ export function EcranVideo({ refJeu, muet, onMuet }: EcranProps) {
   }
 
   const decor = miniature(refJeu)
-  const plateforme = refJeu.mediaType === 'tiktok' ? 'TikTok' : 'YouTube'
+  const plateforme = mediaTypeLabels[refJeu.mediaType].label
   const { vertical } = refJeu
 
   const lien = (
@@ -78,8 +90,12 @@ export function EcranVideo({ refJeu, muet, onMuet }: EcranProps) {
       type='button'
       onClick={basculerSon}
       aria-label={muet ? 'Activer le son' : 'Couper le son'}
-      className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border-2 border-black bg-[var(--accent2)] text-[var(--fg)]'
+      className={cn(
+        'flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-black bg-[var(--accent2)] text-[var(--fg)]',
+        muet && inviteSon && 'px-3.5 text-[15px] font-bold',
+      )}
     >
+      {muet && inviteSon}
       {muet ? <VolumeX className='h-5 w-5' /> : <Volume2 className='h-5 w-5' />}
     </button>
   )
@@ -135,6 +151,8 @@ export function EcranVideo({ refJeu, muet, onMuet }: EcranProps) {
           </div>
         )}
       </div>
+
+      {progression && <VideoProgress playerRef={lecteur} active />}
 
       {vertical && (
         <div className='absolute inset-x-4 top-[68px] z-10 flex items-center justify-between'>

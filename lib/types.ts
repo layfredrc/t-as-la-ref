@@ -95,37 +95,3 @@ export interface RefComment {
 export interface CommentThread extends RefComment {
   replies: RefComment[]
 }
-
-export interface CreateRefBody {
-  titre: string
-  media_url: string
-  media_type: MediaType
-  thumbnail?: string
-  contexte?: string
-  score_culture?: 'inconnu' | 'gen-z' | 'cultissime'
-  tag_ids: string[]
-  derives?: string[]
-  hashtags?: string[]
-  drole_score?: number
-  importance_score?: number
-}
-
-// Local form state across the multi-step flow
-export interface AddRefFormData {
-  // Step 1
-  mediaSource: MediaSourceType | null
-  media_url: string
-  media_type: MediaType | null
-  // Step 2
-  titre: string
-  contexte: string
-  tag_type_ref: string | null
-  tag_origine: string | null
-  tag_vibe: string | null
-  drole_score: number
-  importance_score: number
-  // Step 3
-  derives: string[]
-  // Step 2 — free-form hashtags
-  hashtags: string[]
-}

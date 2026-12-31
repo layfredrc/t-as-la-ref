@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
-import { AddRefForm } from '@/components/ref/AddRefForm'
+import { PageDefi } from '@/components/jeu/PageDefi'
 
 export default async function AjouterPage() {
   const supabase = await createClient()
@@ -13,9 +13,5 @@ export default async function AjouterPage() {
     redirect('/login?next=/add')
   }
 
-  return (
-    <main className='px-4 py-12'>
-      <AddRefForm />
-    </main>
-  )
+  return <PageDefi />
 }

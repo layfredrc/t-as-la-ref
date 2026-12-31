@@ -1,22 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { createClient } from '@/utils/supabase/server'
+import { EXPLICATION_MAX } from '@/lib/jeu/regles'
 import { generateSlug } from '@/lib/utils/generateSlug'
-import { MEDIA_TYPES } from '@/lib/utils/detectMediaType'
+import { MEDIA_TYPES, detectMediaType } from '@/lib/utils/detectMediaType'
 
 // Même liste que `detectMediaType` et que la contrainte CHECK (migration 007) :
 // une plateforme reconnue côté formulaire doit pouvoir être publiée.
 const MediaTypeEnum = z.enum(MEDIA_TYPES)
 
 const CreateRefSchema = z.object({
-  titre: z.string().min(1).max(60),
-  media_url: z.url(),
+  titre: z.string().trim().min(1).max(60),
+  // Le lien finit dans un `href` : `javascript:` est aussi une URL valide.
+  media_url: z.url({ protocol: /^https?$/ }),
   media_type: MediaTypeEnum,
   thumbnail: z.url().optional(),
   contexte: z.string().max(500).optional(),
   score_culture: z.enum(['inconnu', 'gen-z', 'cultissime']).optional(),
-  // Un tag par axe (type / origine / vibe) — voir le flow d'ajout.
-  tag_ids: z.array(z.uuid()).min(1).max(3),
+  /** Première explication, écrite par celui qui ramène la ref. */
+  explication: z.string().trim().min(1).max(EXPLICATION_MAX).optional(),
+  // L'ajout ne demande plus de tags ; ceux d'avant restent acceptés.
+  tag_ids: z.array(z.uuid()).max(3).default([]),
   derives: z.array(z.url()).max(3).optional(),
   hashtags: z.array(z.string().min(1).max(50)).max(10).optional(),
   drole_score: z.number().int().min(1).max(5).optional(),
@@ -56,6 +60,7 @@ export async function POST(req: NextRequest) {
     media_type,
     thumbnail,
     contexte,
+    explication,
     score_culture,
     tag_ids,
     derives,
@@ -63,6 +68,10 @@ export async function POST(req: NextRequest) {
     drole_score,
     importance_score,
   } = parsed.data
+
+  if (detectMediaType(media_url) !== media_type) {
+    return NextResponse.json({ error: 'Ce lien ne colle pas avec sa plateforme.' }, { status: 422 })
+  }
 
   // 3. Generate unique slug
   let slug: string
@@ -119,13 +128,15 @@ export async function POST(req: NextRequest) {
   }
 
   // 5. INSERT refs_tags
-  const { error: tagsError } = await supabase
-    .from('refs_tags')
-    .insert(tag_ids.map((tag_id) => ({ ref_id: ref.id, tag_id })))
+  if (tag_ids.length > 0) {
+    const { error: tagsError } = await supabase
+      .from('refs_tags')
+      .insert(tag_ids.map((tag_id) => ({ ref_id: ref.id, tag_id })))
 
-  if (tagsError) {
-    console.error('refs_tags insert error', tagsError)
-    // Non-blocking: ref is created, continue
+    if (tagsError) {
+      console.error('refs_tags insert error', tagsError)
+      // Non-blocking: ref is created, continue
+    }
   }
 
   // 6. INSERT refs_derives
@@ -153,6 +164,29 @@ export async function POST(req: NextRequest) {
     if (hashtagsError) {
       console.error('ref_hashtags insert error', hashtagsError)
       // Non-blocking
+    }
+  }
+
+  // 8. La première explication. Sans elle la ref n'a pas de défi : on retire
+  // la ref plutôt que de la laisser en ligne à moitié faite.
+  if (explication) {
+    const { error: explicationError } = await supabase.rpc('jeu_expliquer', {
+      p_ref: ref.id,
+      p_texte: explication,
+    })
+
+    if (explicationError) {
+      console.error('jeu_expliquer error', explicationError)
+      await supabase.from('refs').delete().eq('id', ref.id)
+      return NextResponse.json(
+        {
+          error:
+            explicationError.code === 'PGRST202'
+              ? 'Le jeu n’est pas encore branché sur la base. Migration 008 à appliquer.'
+              : 'Ton explication n’est pas passée. Réessaie.',
+        },
+        { status: 500 },
+      )
     }
   }
 
